@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="book-card(product)" class="material-card group flex flex-col h-full overflow-hidden hover:-translate-y-2 cursor-pointer">
+        <a th:href="@{/products/{slug}(slug=${product.slug})}"
+               class="relative aspect-[3/4] bg-surface-2 dark:bg-white/4 overflow-hidden flex items-center justify-center p-4">
+                
+                <img th:if="${product.thumbnail != null and !product.thumbnail.isBlank()}" 
+                     th:src="${product.thumbnail}" th:alt="${product.name}"
+                     class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"/>
+                     
+                <span th:unless="${product.thumbnail != null and !product.thumbnail.isBlank()}"
+                      class="material-symbols-outlined text-5xl text-ink-3/30">image</span>
+                
+                <div th:if="${product.getDiscountPercent() > 0}"
+                     class="absolute top-2.5 left-2.5 bg-primary text-white text-[9px] font-black px-2 py-0.5 rounded-full"
+                     th:text="'-' + ${product.getDiscountPercent()} + '%'">-10%</div>
+                
+                <form th:action="@{/cart/add}" method="post"
+				      class="absolute bottom-2.5 right-2.5 scale-0 group-hover:scale-100 transition-transform duration-200 origin-bottom-right">
+				    <input type="hidden" name="productId" th:value="${product.id}"/>
+				    <input type="hidden" name="quantity" value="1"/>
+				    <button type="button" 
+					        th:onclick="'event.preventDefault(); event.stopPropagation(); addToCartApi(' + ${product.id} + ', 1)'"
+					        class="absolute bottom-2.5 right-2.5 scale-0 group-hover:scale-100 transition-transform duration-200 origin-bottom-right size-10 bg-primary text-white rounded-xl flex items-center justify-center hover:bg-primary-dark shadow-sm z-20">
+					    <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+					</button>
+				</form>
+            </a>
+            <a th:href="@{/products/{slug}(slug=${product.slug})}" class="p-4 flex flex-col flex-1">
+                <p th:if="${product.categoryName != null}"
+                   class="text-[10px] font-black uppercase tracking-widest text-ink-3 mb-1.5"
+                   th:text="${product.categoryName}">Danh mục</p>
+                <h4 class="text-sm font-semibold text-ink dark:text-white line-clamp-2 leading-snug mb-3 group-hover:text-primary transition-colors"
+                    th:text="${product.name}">Tên sản phẩm</h4>
+                
+                <div class="mt-auto flex items-end justify-between gap-2">
+                    <div>
+                        <p class="text-primary font-black text-base leading-none"
+                           th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</p>
+                        <p th:if="${product.originalPrice != null and product.originalPrice > product.price}"
+                           class="text-[11px] text-ink-3 line-through mt-0.5"
+                           th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'"></p>
+                    </div>
+                    <div th:if="${product.averageRating != null and product.averageRating > 0}"
+                         class="flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-amber-400 text-[14px]" style="font-variation-settings:'FILL' 1">star</span>
+                        <span class="text-[11px] font-bold text-ink-3"
+                              th:text="${#numbers.formatDecimal(product.averageRating, 1, 1)}">4.5</span>
+                    </div>
+                </div>
+            </a>
+    </div>
+</body>
+</html>

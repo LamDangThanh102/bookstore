@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layouts/admin-layout :: layout(
+          ${isEdit ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới'},
+          ~{::#page-content}
+      )}"
+      lang="vi">
+<body>
+<div id="page-content">
+
+    <!-- Page Title -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100"
+                th:text="${isEdit ? 'Chỉnh sửa sản phẩm' : 'Thêm Sản Phẩm Mới'}">
+                Thêm Sản Phẩm Mới
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                <span th:if="${isEdit}">Cập nhật thông tin sản phẩm trong hệ thống.</span>
+                <span th:unless="${isEdit}">Khởi tạo thông tin chi tiết cho hàng hóa mới.</span>
+            </p>
+        </div>
+        <div class="flex gap-2 sm:gap-3">
+            <a th:href="@{/admin/products}"
+               class="px-4 sm:px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700
+                      font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                Huỷ
+            </a>
+            <button type="submit" form="product-form"
+                    class="px-4 sm:px-6 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm
+                           hover:shadow-lg hover:shadow-primary/30 hover:bg-primary-dark transition-all">
+                <span th:text="${isEdit ? 'Lưu thay đổi' : 'Đăng sản phẩm'}">Đăng sản phẩm</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form id="product-form"
+          th:action="${isEdit ? '/admin/products/edit/' + productDTO.id : '/admin/products/create'}"
+          th:object="${productDTO}"
+          method="post"
+          enctype="multipart/form-data">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+
+            <!-- ══════════════════════════════════════
+                 CỘT TRÁI (2/3)
+            ══════════════════════════════════════ -->
+            <div class="lg:col-span-2 space-y-6 lg:space-y-8">
+
+                <!-- THÔNG TIN CHUNG -->
+                <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2 mb-5">
+                        <span class="material-symbols-outlined text-primary">info</span>
+                        <h3 class="text-lg font-bold">Thông tin chung</h3>
+                    </div>
+                    <div class="space-y-4">
+
+                        <!-- Tên sản phẩm -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Tên sản phẩm <span class="text-red-500">*</span>
+                            </label>
+                            <input th:field="*{name}" type="text"
+                                   class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                          dark:bg-slate-800 focus:border-primary focus:ring-primary
+                                          text-sm p-3"
+                                   placeholder="Ví dụ: Đắc Nhân Tâm - Dale Carnegie"/>
+                            <p th:if="${#fields.hasErrors('name')}"
+                               th:errors="*{name}"
+                               class="text-xs text-red-500 mt-0.5"></p>
+                        </div>
+
+                        <!-- Slug -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Slug (URL)
+                                <span class="text-slate-400 font-normal ml-1">— tự sinh nếu để trống</span>
+                            </label>
+                            <input th:field="*{slug}" type="text"
+                                   class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                          dark:bg-slate-800 focus:border-primary focus:ring-primary
+                                          text-sm p-3 font-mono"
+                                   placeholder="dac-nhan-tam"/>
+                        </div>
+
+                        <!-- Danh mục + Thương hiệu -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                    Danh mục <span class="text-red-500">*</span>
+                                </label>
+                                <select th:field="*{categoryId}"
+                                        class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                               dark:bg-slate-800 focus:border-primary focus:ring-primary
+                                               text-sm p-3">
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.id}"
+                                            th:text="${cat.name}">Danh mục</option>
+                                </select>
+                                <p th:if="${#fields.hasErrors('categoryId')}"
+                                   th:errors="*{categoryId}"
+                                   class="text-xs text-red-500"></p>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                    Thương hiệu
+                                </label>
+                                <select th:field="*{brandId}"
+                                        class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                               dark:bg-slate-800 focus:border-primary focus:ring-primary
+                                               text-sm p-3">
+                                    <option value="">-- Không có --</option>
+                                    <option th:each="brand : ${brands}"
+                                            th:value="${brand.id}"
+                                            th:text="${brand.name}">Thương hiệu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Loại sản phẩm -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Loại sản phẩm
+                            </label>
+                            <select th:field="*{productType}" id="productType"
+                                    class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                           dark:bg-slate-800 focus:border-primary focus:ring-primary
+                                           text-sm p-3">
+                                <option value="BOOK">Sách</option>
+                                <option value="STATIONERY">Văn phòng phẩm</option>
+                                <option value="TOY">Đồ chơi</option>
+                                <option value="ACCESSORY">Phụ kiện</option>
+                                <option value="GIFT">Quà tặng</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section thông tin sách (hiện khi type = BOOK) -->
+                    <div id="book-section"
+                         class="mt-6 pt-6 border-t border-dashed border-slate-200 dark:border-slate-700">
+                        <h4 class="text-xs font-bold text-primary mb-4 uppercase tracking-wider">
+                            Thông tin chi tiết (Sách)
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold">Tác giả</label>
+                                <select th:field="*{authorId}"
+                                        class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                               dark:bg-slate-800 focus:border-primary focus:ring-primary
+                                               text-sm p-3">
+                                    <option value="">-- Chọn tác giả --</option>
+                                    <option th:each="author : ${authors}"
+                                            th:value="${author.id}"
+                                            th:text="${author.name}">Tác giả</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold">Mã ISBN</label>
+                                <input type="text"
+                                       class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                              dark:bg-slate-800 p-3 text-sm
+                                              focus:border-primary focus:ring-primary"
+                                       placeholder="978-3-16-148410-0"
+                                       name="isbn"/>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold">Nhà xuất bản</label>
+                                <input type="text"
+                                       class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                              dark:bg-slate-800 p-3 text-sm
+                                              focus:border-primary focus:ring-primary"
+                                       placeholder="NXB Trẻ..."
+                                       name="publisher"/>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold">Số trang</label>
+                                <input type="number"
+                                       class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                              dark:bg-slate-800 p-3 text-sm
+                                              focus:border-primary focus:ring-primary"
+                                       placeholder="0"
+                                       name="pageCount"/>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HÌNH ẢNH -->
+                <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2 mb-5">
+                        <span class="material-symbols-outlined text-primary">image</span>
+                        <h3 class="text-lg font-bold">Hình ảnh sản phẩm</h3>
+                    </div>
+
+                    <!-- Thumbnail upload -->
+                    <div class="mb-4">
+                        <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-2">
+                            Ảnh bìa (Thumbnail) <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex items-start gap-4">
+                            <!-- Preview -->
+                            <div id="thumbnail-preview"
+                                 class="w-24 h-32 rounded-xl border-2 border-dashed border-slate-200
+                                        dark:border-slate-700 bg-slate-50 dark:bg-slate-800
+                                        overflow-hidden flex items-center justify-center shrink-0">
+                                <img th:if="${productDTO.thumbnail != null}"
+                                     th:src="${productDTO.thumbnail}"
+                                     id="thumbnail-img"
+                                     class="w-full h-full object-cover" alt="Thumbnail"/>
+                                <span th:unless="${productDTO.thumbnail != null}"
+                                      class="material-symbols-outlined text-4xl text-slate-300"
+                                      id="thumbnail-placeholder">image</span>
+                            </div>
+                            <div class="flex-1">
+                                <label class="flex flex-col items-center justify-center w-full h-32
+                                              border-2 border-dashed border-slate-200 dark:border-slate-700
+                                              rounded-xl cursor-pointer
+                                              hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                                    <span class="material-symbols-outlined text-3xl text-slate-300 mb-1">upload_file</span>
+                                    <span class="text-xs text-slate-500 text-center px-2">
+                                        Click để chọn ảnh bìa<br/>(JPG, PNG — tối đa 5MB)
+                                    </span>
+                                    <input type="file" name="thumbnailFile" accept="image/*"
+                                           class="hidden" id="thumbnailInput" onchange="previewThumbnail(this)"/>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery upload -->
+                    <div>
+                        <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-2">
+                            Ảnh gallery
+                        </label>
+
+                        <!-- Ảnh đã có (edit mode) -->
+                        <div th:if="${images != null and !images.isEmpty()}"
+                             id="gallery-existing"
+                             class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 mb-3">
+                            <div th:each="img : ${images}"
+                                 class="aspect-square bg-slate-100 dark:bg-slate-800 rounded-xl
+                                        relative group overflow-hidden
+                                        border border-slate-200 dark:border-slate-700">
+                                <img th:src="${img.imageUrl}" alt="Gallery"
+                                     class="w-full h-full object-cover"/>
+                                <!-- Delete button -->
+                                <button type="button"
+                                        th:data-image-id="${img.id}"
+                                        th:data-product-id="${productDTO.id}"
+                                        onclick="deleteImage(this)"
+                                        class="absolute top-1 right-1 bg-white/90 dark:bg-slate-800/90
+                                               rounded-full p-1 opacity-0 group-hover:opacity-100
+                                               transition-opacity shadow-sm text-red-500 hover:text-red-700">
+                                    <span class="material-symbols-outlined text-[16px] leading-none block">close</span>
+                                </button>
+                                <!-- Set thumbnail button -->
+                                <button type="button"
+                                        th:data-image-id="${img.id}"
+                                        th:data-product-id="${productDTO.id}"
+                                        onclick="setThumbnail(this)"
+                                        class="absolute bottom-1 left-1 bg-white/90 dark:bg-slate-800/90
+                                               rounded-full p-1 opacity-0 group-hover:opacity-100
+                                               transition-opacity shadow-sm text-primary"
+                                        title="Đặt làm thumbnail">
+                                    <span class="material-symbols-outlined text-[16px] leading-none block">star</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upload zone -->
+                        <label class="flex flex-col items-center justify-center w-full py-6
+                                      border-2 border-dashed border-slate-200 dark:border-slate-700
+                                      rounded-xl cursor-pointer
+                                      hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                            <span class="material-symbols-outlined text-3xl text-slate-300 mb-1">add_photo_alternate</span>
+                            <span class="text-xs text-slate-500">Thêm ảnh gallery (chọn nhiều file)</span>
+                            <input type="file" name="imageFiles" accept="image/*"
+                                   multiple class="hidden"/>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- MÔ TẢ -->
+                <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2 mb-5">
+                        <span class="material-symbols-outlined text-primary">description</span>
+                        <h3 class="text-lg font-bold">Mô tả chi tiết</h3>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden
+                                focus-within:ring-2 focus-within:ring-primary/50
+                                focus-within:border-primary transition-all">
+                        <!-- Toolbar -->
+                        <div class="bg-slate-50 dark:bg-slate-800 p-2 border-b
+                                    border-slate-200 dark:border-slate-700 flex gap-1 flex-wrap">
+                            <button type="button" onclick="execCmd('bold')"
+                                    class="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded
+                                           text-slate-600 dark:text-slate-300">
+                                <span class="material-symbols-outlined text-lg block">format_bold</span>
+                            </button>
+                            <button type="button" onclick="execCmd('italic')"
+                                    class="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded
+                                           text-slate-600 dark:text-slate-300">
+                                <span class="material-symbols-outlined text-lg block">format_italic</span>
+                            </button>
+                            <div class="w-px h-6 bg-slate-300 dark:bg-slate-600 my-auto mx-1"></div>
+                            <button type="button" onclick="execCmd('insertUnorderedList')"
+                                    class="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded
+                                           text-slate-600 dark:text-slate-300">
+                                <span class="material-symbols-outlined text-lg block">format_list_bulleted</span>
+                            </button>
+                            <button type="button" onclick="execCmd('insertOrderedList')"
+                                    class="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded
+                                           text-slate-600 dark:text-slate-300">
+                                <span class="material-symbols-outlined text-lg block">format_list_numbered</span>
+                            </button>
+                        </div>
+                        <textarea th:field="*{description}"
+                                  class="w-full border-none bg-transparent p-4 focus:ring-0
+                                         resize-y min-h-[200px] text-sm outline-none dark:text-white"
+                                  placeholder="Nhập mô tả sản phẩm chi tiết..."></textarea>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ══════════════════════════════════════
+                 CỘT PHẢI (1/3)
+            ══════════════════════════════════════ -->
+            <div class="lg:col-span-1 space-y-6 lg:space-y-8">
+
+                <!-- GIÁ & TỒN KHO -->
+                <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center gap-2 mb-5">
+                        <span class="material-symbols-outlined text-primary">payments</span>
+                        <h3 class="text-lg font-bold">Giá &amp; Tồn kho</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <!-- Giá bán -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold">
+                                Giá bán (VND) <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input th:field="*{price}" type="number" min="0"
+                                       class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                              dark:bg-slate-800 pl-4 pr-12 py-3 font-bold
+                                              focus:border-primary focus:ring-primary"
+                                       placeholder="0"/>
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2
+                                             text-slate-400 font-medium select-none">đ</span>
+                            </div>
+                            <p th:if="${#fields.hasErrors('price')}"
+                               th:errors="*{price}" class="text-xs text-red-500"></p>
+                        </div>
+                        <!-- Giá gốc -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-500">
+                                Giá gốc / Bìa sách
+                            </label>
+                            <div class="relative">
+                                <input th:field="*{originalPrice}" type="number" min="0"
+                                       class="w-full rounded-xl border-slate-200 dark:border-slate-700
+                                              dark:bg-slate-800 pl-4 pr-12 py-3
+                                              focus:border-primary focus:ring-primary"
+                                       placeholder="0"/>
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2
+                                             text-slate-400 font-medium select-none">đ</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TRẠNG THÁI ĐĂNG -->
+                <section class="bg-primary/5 p-5 sm:p-6 rounded-2xl border border-primary/20">
+                    <h3 class="font-bold mb-4 text-slate-800 dark:text-slate-200">Trạng thái đăng</h3>
+                    <div class="space-y-4">
+
+                        <!-- Status -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Trạng thái
+                            </label>
+                            <select th:field="*{status}"
+                                    class="w-full rounded-xl border-slate-200/80 dark:border-slate-700
+                                           bg-white dark:bg-slate-800 text-sm p-3
+                                           focus:border-primary focus:ring-primary">
+                                <option value="ACTIVE">Đang bán</option>
+                                <option value="INACTIVE">Tạm ẩn</option>
+                            </select>
+                        </div>
+
+                        <!-- Is Featured toggle -->
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                Sản phẩm nổi bật
+                            </span>
+                            <div class="relative inline-flex items-center ml-4 shrink-0">
+                                <input th:field="*{isFeatured}" type="checkbox" class="sr-only peer"/>
+                                <div class="w-11 h-6 bg-slate-300 dark:bg-slate-600 rounded-full
+                                            peer peer-checked:after:translate-x-full
+                                            peer-checked:after:border-white
+                                            after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+                                            after:bg-white after:border-gray-300 after:border
+                                            after:rounded-full after:h-5 after:w-5 after:transition-all
+                                            peer-checked:bg-primary"></div>
+                            </div>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- BIẾN THỂ (tham khảo) -->
+                <section class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">layers</span>
+                            <h3 class="text-lg font-bold">Biến thể</h3>
+                        </div>
+                        <button type="button"
+                                class="text-primary text-sm font-bold flex items-center gap-1
+                                       hover:text-primary/80 transition-colors p-1 rounded-lg
+                                       hover:bg-primary/5">
+                            <span class="material-symbols-outlined text-base">add_circle</span> Thêm
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400 text-center py-4">
+                        Chưa có biến thể nào.<br/>Thêm bìa mềm/cứng, ngôn ngữ...
+                    </p>
+                </section>
+
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Page Scripts -->
+<th:block th:fragment="page-scripts">
+<script th:inline="javascript">
+    const PRODUCT_ID   = /*[[${productDTO?.id}]]*/ null;
+    const IS_EDIT      = /*[[${isEdit}]]*/ false;
+    const CSRF_HEADER  = /*[[${_csrf.headerName}]]*/ '';
+    const CSRF_TOKEN   = /*[[${_csrf.token}]]*/ '';
+
+    // ── Hiện/ẩn section Sách theo loại sản phẩm ───────────
+    document.getElementById('productType')?.addEventListener('change', function () {
+        const bookSection = document.getElementById('book-section');
+        bookSection.style.display = this.value === 'BOOK' ? 'block' : 'none';
+    });
+    // Init
+    (function () {
+        const type = document.getElementById('productType')?.value;
+        const bookSection = document.getElementById('book-section');
+        if (bookSection) bookSection.style.display = type === 'BOOK' ? 'block' : 'none';
+    })();
+
+    // ── Preview thumbnail ──────────────────────────────────
+    function previewThumbnail(input) {
+        if (!input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            let img = document.getElementById('thumbnail-img');
+            const placeholder = document.getElementById('thumbnail-placeholder');
+            if (!img) {
+                img = document.createElement('img');
+                img.id = 'thumbnail-img';
+                img.className = 'w-full h-full object-cover';
+                document.getElementById('thumbnail-preview').appendChild(img);
+            }
+            img.src = e.target.result;
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    // ── Xoá ảnh gallery (AJAX) ────────────────────────────
+    async function deleteImage(btn) {
+        if (!IS_EDIT || !PRODUCT_ID) return;
+        const imageId   = btn.dataset.imageId;
+        const productId = btn.dataset.productId;
+        if (!confirm('Xoá ảnh này?')) return;
+        try {
+            const res = await fetch(`/admin/products/${productId}/images/${imageId}/delete`, {
+                method: 'POST',
+                headers: { [CSRF_HEADER]: CSRF_TOKEN }
+            });
+            const data = await res.json();
+            if (data.success) btn.closest('.aspect-square').remove();
+            else alert('Lỗi: ' + data.message);
+        } catch (e) { alert('Lỗi kết nối!'); }
+    }
+
+    // ── Đặt ảnh làm thumbnail (AJAX) ──────────────────────
+    async function setThumbnail(btn) {
+        if (!IS_EDIT || !PRODUCT_ID) return;
+        const imageId   = btn.dataset.imageId;
+        const productId = btn.dataset.productId;
+        try {
+            const res = await fetch(`/admin/products/${productId}/images/${imageId}/set-thumbnail`, {
+                method: 'POST',
+                headers: { [CSRF_HEADER]: CSRF_TOKEN }
+            });
+            const data = await res.json();
+            if (data.success) {
+                // Cập nhật preview thumbnail
+                let img = document.getElementById('thumbnail-img');
+                if (!img) {
+                    img = document.createElement('img');
+                    img.id = 'thumbnail-img';
+                    img.className = 'w-full h-full object-cover';
+                    document.getElementById('thumbnail-preview').appendChild(img);
+                }
+                img.src = data.url;
+                showToast('Đã đặt làm ảnh bìa!', 'success');
+            } else alert('Lỗi: ' + data.message);
+        } catch (e) { alert('Lỗi kết nối!'); }
+    }
+
+    // ── Toast notification ─────────────────────────────────
+    function showToast(msg, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3
+            rounded-xl shadow-lg text-sm font-medium transition-all
+            ${type === 'success' ? 'bg-green-50 border border-green-200 text-green-800'
+                                 : 'bg-red-50 border border-red-200 text-red-800'}`;
+        toast.innerHTML = `<span class="material-symbols-outlined text-[18px]">
+            ${type === 'success' ? 'check_circle' : 'error'}</span>${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    // ── execCmd cho toolbar mô tả ──────────────────────────
+    function execCmd(cmd) {
+        document.execCommand(cmd, false, null);
+    }
+</script>
+</th:block>
+</body>
+</html>

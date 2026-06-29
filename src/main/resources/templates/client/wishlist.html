@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <title>Sản phẩm yêu thích | Fahasa Tech</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="w-full">
+    
+    <div class="mb-8 mt-4 flex items-center gap-3 border-b border-gray-200 dark:border-gray-800 pb-4">
+        <span class="material-symbols-outlined text-4xl text-primary">favorite</span>
+        <div>
+            <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-tight text-gray-900 dark:text-white">
+                Sản phẩm yêu thích
+            </h2>
+            <p class="text-sm text-gray-500 mt-1" th:text="'Bạn có ' + ${wishlistItems.size()} + ' sản phẩm trong danh sách'"></p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- GIAO DIỆN KHI WISHLIST TRỐNG               -->
+    <!-- ========================================== -->
+    <div th:if="${wishlistItems == null or wishlistItems.isEmpty()}" class="max-w-2xl mx-auto w-full mt-12 mb-20">
+        <div class="material-card p-12 text-center flex flex-col items-center justify-center opacity-80">
+            <span class="material-symbols-outlined text-8xl text-gray-300 dark:text-gray-600 mb-4 animate-pulse">heart_broken</span>
+            <p class="text-xl font-black uppercase text-gray-500 mb-2">Chưa có sản phẩm nào</p>
+            <p class="text-sm text-gray-400 mb-8">Hãy thêm những tựa sách bạn yêu thích để dễ dàng mua sắm sau nhé!</p>
+            <a th:href="@{/products}" class="material-btn bg-primary text-white px-8 py-3 rounded-xl shadow-sm hover:bg-primary-dark transition-colors">Khám phá sách ngay</a>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- DANH SÁCH SẢN PHẨM YÊU THÍCH               -->
+    <!-- ========================================== -->
+    <div th:if="${wishlistItems != null and !wishlistItems.isEmpty()}" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 mb-16">
+        
+        <div th:each="item : ${wishlistItems}" class="material-card group flex flex-col h-full overflow-hidden hover:-translate-y-2 cursor-pointer relative" 
+             th:data-url="@{/product/{slug}(slug=${item.productSlug})}" 
+             onclick="window.location.href=this.getAttribute('data-url')">
+             
+            <!-- NÚT GỠ BỎ -->
+            <button th:data-id="${item.productId}" 
+                    onclick="removeWishlistItem(this.getAttribute('data-id'), event)"
+                    class="absolute top-2 right-2 bg-white/90 dark:bg-black/50 backdrop-blur text-red-500 hover:text-white hover:bg-red-500 size-8 rounded-full shadow-sm flex items-center justify-center transition-all duration-200 z-20" title="Gỡ khỏi danh sách">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+
+            <div class="relative aspect-[3/4] bg-gray-100 dark:bg-white/5 overflow-hidden p-4 flex items-center justify-center">
+                <img th:if="${item.thumbnail != null}" th:src="${item.thumbnail}" alt="Product" class="w-full h-full object-contain shadow-md group-hover:scale-105 transition-transform duration-300"/>
+                <span th:unless="${item.thumbnail != null}" class="material-symbols-outlined text-4xl text-gray-300">menu_book</span>
+                
+                <!-- NÚT THÊM NHANH VÀO GIỎ -->
+                <button th:data-id="${item.productId}" onclick="addToCart(this.getAttribute('data-id'), 1, event)"
+                        class="absolute bottom-3 right-3 bg-white dark:bg-primary text-gray-800 dark:text-white size-10 rounded-full shadow-material-2 flex items-center justify-center scale-0 group-hover:scale-100 transition-transform duration-200 hover:bg-gray-100 z-20" title="Thêm vào giỏ hàng">
+                    <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+                </button>
+            </div>
+
+            <div class="p-4 flex flex-col flex-1 bg-white dark:bg-surface-dark relative z-10">
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1" th:text="${item.categoryName}">Danh mục</p>
+                <h4 class="font-medium text-sm md:text-base text-gray-900 dark:text-white line-clamp-2 mb-2 group-hover:text-primary transition-colors" th:text="${item.productName}">Tên Sách</h4>
+                
+                <div class="mt-auto flex items-center justify-between">
+                    <p class="text-primary font-bold text-base md:text-lg" th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')} + 'đ'">0đ</p>
+                    <div class="flex items-center gap-0.5 text-yellow-500" th:if="${item.averageRating != null}">
+                        <span class="material-symbols-outlined text-sm fill-1">star</span>
+                        <span class="text-xs font-bold text-gray-500" th:text="${item.averageRating}">5.0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<th:block layout:fragment="scripts">
+    <script th:inline="javascript">
+        // Hàm gọi AJAX gỡ sản phẩm khỏi Wishlist từ chính trang Wishlist
+        async function removeWishlistItem(productId, event) {
+            // Ngăn chặn sự kiện click lan truyền đến thẻ card (chuyển hướng trang)
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            Swal.fire({
+                title: 'Gỡ khỏi danh sách?',
+                text: "Bạn có chắc muốn gỡ sản phẩm này khỏi yêu thích?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d32f2f',
+                cancelButtonColor: '#9ca3af',
+                confirmButtonText: 'Đồng ý',
+                cancelButtonText: 'Đóng'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+                    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+
+                    try {
+                        const formData = new URLSearchParams();
+                        formData.append('productId', productId);
+
+                        const res = await fetch('/wishlist/remove-ajax', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrfHeader]: csrfToken },
+                            body: formData.toString()
+                        });
+
+                        if (res.ok) { 
+                            // Tải lại trang để cập nhật danh sách
+                            window.location.reload(); 
+                        } else { 
+                            Swal.fire('Lỗi', 'Không thể gỡ sản phẩm lúc này!', 'error'); 
+                        }
+                    } catch (e) { 
+                        console.error(e); 
+                        Swal.fire('Lỗi', 'Có lỗi hệ thống xảy ra!', 'error');
+                    }
+                }
+            });
+        }
+    </script>
+</th:block>
+
+</body>
+</html>

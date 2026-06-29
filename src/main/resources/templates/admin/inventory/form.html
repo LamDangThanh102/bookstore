@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title=${inventoryDTO.id != null ? 'Cập nhật Tồn kho' : 'Khởi tạo Tồn kho'}">
+<head>
+    <title>Form Tồn Kho</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8 relative">
+
+    <form id="inventory-form"
+          th:action="@{/admin/inventories/save}" 
+          th:object="${inventoryDTO}" 
+          method="post" class="max-w-4xl mx-auto space-y-6">
+          
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <input type="hidden" th:field="*{id}"/>
+
+        <!-- Page Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/inventories}" class="size-10 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl flex items-center justify-center text-gray-500 transition-colors shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                </a>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight"
+                        th:text="${inventoryDTO.id != null ? 'Kiểm kê / Cập nhật' : 'Khởi tạo Tồn kho'}">
+                        Kiểm kê
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">
+                        Khai báo số lượng thực tế của sản phẩm tại kho vật lý.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="hidden sm:flex items-center gap-3">
+                <a th:href="@{/admin/inventories}"
+                   class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-surface-dark border border-border-light hover:bg-gray-50 transition-colors shadow-sm">
+                    Hủy bỏ
+                </a>
+                <button type="submit"
+                        class="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    Lưu tồn kho
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${#fields.hasAnyErrors()}" class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 shadow-sm">
+            <p class="text-sm font-bold text-red-600 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">error</span>
+                Vui lòng kiểm tra lại:
+            </p>
+            <ul class="list-disc list-inside text-xs font-medium text-red-500 ml-6 space-y-1">
+                <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Lỗi</li>
+            </ul>
+        </div>
+
+        <div class="admin-card p-6 space-y-6">
+            <h3 class="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2 border-b border-border-light dark:border-border-dark pb-3">
+                <span class="material-symbols-outlined text-primary text-[20px]">inventory</span> 
+                Thông tin điều chỉnh
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                
+                <!-- Chọn Kho (Chỉ cho phép chọn khi tạo mới) -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Cơ sở Kho hàng <span class="text-red-500">*</span></label>
+                    
+                    <!-- Dành cho Tạo mới -->
+                    <select th:if="${inventoryDTO.id == null}" th:field="*{warehouseId}" required class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 font-bold text-blue-700 cursor-pointer transition-all">
+                        <option value="">-- Chọn Kho --</option>
+                        <option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.name}"></option>
+                    </select>
+
+                    <!-- Dành cho Edit (Không cho đổi kho) -->
+                    <div th:if="${inventoryDTO.id != null}" class="relative">
+                        <input type="hidden" th:field="*{warehouseId}" />
+                        <input type="text" th:value="*{warehouseName}" disabled class="w-full rounded-xl bg-gray-100 dark:bg-white/5 border border-transparent text-sm p-3 font-bold text-blue-700 cursor-not-allowed opacity-80"/>
+                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">lock</span>
+                    </div>
+                </div>
+
+                <!-- Chọn Sản phẩm (Chỉ cho phép chọn khi tạo mới) -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Sản phẩm phân bổ <span class="text-red-500">*</span></label>
+                    
+                    <!-- Dành cho Tạo mới -->
+                    <select th:if="${inventoryDTO.id == null}" th:field="*{productId}" required class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 font-bold text-gray-900 dark:text-white cursor-pointer transition-all">
+                        <option value="">-- Chọn Sản phẩm --</option>
+                        <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}"></option>
+                    </select>
+
+                    <!-- Dành cho Edit (Không cho đổi SP) -->
+                    <div th:if="${inventoryDTO.id != null}" class="relative">
+                        <input type="hidden" th:field="*{productId}" />
+                        <input type="text" th:value="*{productName}" disabled class="w-full rounded-xl bg-gray-100 dark:bg-white/5 border border-transparent text-sm p-3 font-bold text-gray-900 dark:text-white cursor-not-allowed opacity-80"/>
+                        <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">lock</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2 pt-4 border-t border-border-light dark:border-border-dark border-dashed">
+                
+                <!-- Số lượng thực tế -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Số lượng Có thể bán (Tồn kho) <span class="text-red-500">*</span></label>
+                    <input type="number" th:field="*{quantityAvailable}" required min="0" placeholder="VD: 100"
+                           class="w-full rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/50 focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/20 text-lg p-3 font-black text-emerald-700 dark:text-emerald-400 transition-all text-center"/>
+                    <p class="text-[11px] text-gray-500 mt-1">Số lượng hàng vật lý đang nằm trong kho và sẵn sàng đóng gói.</p>
+                </div>
+
+                <!-- Điểm cảnh báo -->
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Cảnh báo sắp hết hàng (Reorder Point)</label>
+                    <input type="number" th:field="*{reorderPoint}" min="1" placeholder="VD: 10"
+                           class="w-full rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/50 focus:border-amber-500/50 focus:ring-4 focus:ring-amber-500/20 text-lg p-3 font-black text-amber-700 dark:text-amber-400 transition-all text-center"/>
+                    <p class="text-[11px] text-gray-500 mt-1">Hệ thống sẽ bôi đỏ và báo động nếu tồn kho rớt xuống dưới mức này.</p>
+                </div>
+            </div>
+
+            <!-- Box Thông tin phụ -->
+            <div th:if="${inventoryDTO.id != null}" class="bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 rounded-xl p-4 mt-6 flex items-start gap-3">
+                <span class="material-symbols-outlined text-blue-500 text-2xl">info</span>
+                <div>
+                    <p class="text-sm font-bold text-blue-800 dark:text-blue-300">Lưu ý về Kiểm kê</p>
+                    <p class="text-xs text-blue-600 dark:text-blue-400 mt-1 leading-relaxed">Hiện tại đang có <strong th:text="${inventoryDTO.quantityReserved}">0</strong> sản phẩm đang được khách đặt (Nằm trong giỏ hàng hoặc Đơn chưa duyệt). Số liệu bạn nhập ở trên chỉ thay đổi số lượng <strong class="uppercase">Có thể bán</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 p-4 bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark z-40 flex gap-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+            <a th:href="@{/admin/inventories}" class="flex-1 flex items-center justify-center text-center py-3 rounded-xl bg-gray-100 dark:bg-white/5 font-bold text-gray-700 dark:text-gray-300 border border-border-light dark:border-border-dark">Hủy</a>
+            <button type="submit" class="flex-[2] text-center py-3 rounded-xl bg-primary font-bold text-white shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">save</span> Lưu Tồn Kho
+            </button>
+        </div>
+
+    </form>
+
+</main>
+</body>
+</html>

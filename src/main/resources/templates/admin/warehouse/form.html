@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title=${warehouseDTO.id != null ? 'Cập nhật Kho hàng' : 'Thêm Kho hàng mới'}">
+<head>
+    <title>Thêm/Sửa Kho hàng</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8 relative">
+
+    <form th:action="@{/admin/warehouses/save}" 
+          th:object="${warehouseDTO}" 
+          method="post" class="max-w-4xl mx-auto">
+          
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <input type="hidden" th:field="*{id}"/>
+
+        <!-- Page Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/warehouses}" class="size-10 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl flex items-center justify-center text-gray-500 transition-colors shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                </a>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight"
+                        th:text="${warehouseDTO.id != null ? 'Cập nhật Kho hàng' : 'Thêm Kho hàng mới'}">
+                        Thêm Kho
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">
+                        Quản lý địa điểm và thông tin liên hệ của kho.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="hidden sm:flex items-center gap-3">
+                <a th:href="@{/admin/warehouses}"
+                   class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 transition-colors shadow-sm">
+                    Hủy bỏ
+                </a>
+                <button type="submit"
+                        class="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    Lưu kho hàng
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${#fields.hasAnyErrors()}" class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 shadow-sm">
+            <p class="text-sm font-bold text-red-600 dark:text-red-400 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">error</span>
+                Vui lòng kiểm tra lại:
+            </p>
+            <ul class="list-disc list-inside text-xs font-medium text-red-500 dark:text-red-400 ml-6 space-y-1">
+                <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Lỗi</li>
+            </ul>
+        </div>
+
+        <div class="space-y-5 sm:space-y-6">
+            
+            <div class="admin-card p-4 sm:p-6 space-y-4 sm:space-y-5">
+                <div class="flex items-center gap-2 mb-2 sm:mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                    <span class="material-symbols-outlined text-primary text-[20px]">warehouse</span>
+                    <h3 class="text-base font-bold text-gray-900 dark:text-white">Thông tin Kho hàng</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- BỔ SUNG Ô NHẬP MÃ KHO VÀO ĐÂY -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Mã kho nội bộ <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" th:field="*{code}" required
+                               placeholder="VD: WH-HCM-01" style="text-transform: uppercase"
+                               class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 font-mono font-bold text-gray-600 transition-all"
+                               th:classappend="${#fields.hasErrors('code')} ? 'border-red-500 focus:border-red-500' : ''"/>
+                        <p th:if="${#fields.hasErrors('code')}" th:errors="*{code}" class="text-xs text-red-500 mt-1"></p>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Tên Kho / Cơ sở <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" th:field="*{name}" required
+                               placeholder="VD: Kho Tổng TP.HCM"
+                               class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 font-bold transition-all"
+                               th:classappend="${#fields.hasErrors('name')} ? 'border-red-500 focus:border-red-500' : ''"/>
+                        <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-xs text-red-500 mt-1"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Số điện thoại quản lý kho
+                        </label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">call</span>
+                            <input type="text" th:field="*{phone}"
+                                   placeholder="09xx xxx xxx"
+                                   class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm pl-10 p-3 transition-all"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Địa chỉ chi tiết</label>
+                    <textarea th:field="*{address}" rows="3"
+                              placeholder="Số 123 Đường ABC, Quận X..."
+                              class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 resize-none transition-all"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-border-light dark:border-border-dark mt-2">
+                    <div>
+                        <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Trạng thái hoạt động</p>
+                        <p class="text-[11px] text-gray-500">Cho phép nhập / xuất hàng tại kho này</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" th:field="*{isActive}" class="sr-only peer"/>
+                        <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    </label>
+                </div>
+            </div>
+            
+            <div th:if="${warehouseDTO.id != null}" class="admin-card p-4 sm:p-6 bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-blue-500 text-3xl">inventory_2</span>
+                    <div>
+                        <p class="text-sm font-bold text-blue-800 dark:text-blue-300">Thông tin Tồn kho</p>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 mt-0.5">Kho này hiện đang chứa <strong th:text="${warehouseDTO.totalProducts}">0</strong> mã sản phẩm. Tồn kho sẽ được tự động cập nhật khi bạn sử dụng tính năng <strong>Nhập hàng (Purchase Order)</strong> sắp ra mắt.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 p-4 bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark z-40 flex gap-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+            <a th:href="@{/admin/warehouses}" class="flex-1 flex items-center justify-center text-center py-3 rounded-xl bg-gray-100 dark:bg-white/5 font-bold text-gray-700 dark:text-gray-300 border border-border-light dark:border-border-dark">Hủy</a>
+            <button type="submit" class="flex-[2] text-center py-3 rounded-xl bg-primary font-bold text-white shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">save</span> Lưu
+            </button>
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

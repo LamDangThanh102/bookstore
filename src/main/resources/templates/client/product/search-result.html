@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <title th:text="'Tìm kiếm: ' + ${keyword} + ' | Fahasa Tech'">Tìm kiếm</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="w-full pt-4 pb-16">
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .radio-material { @apply rounded-full border-gray-300 dark:border-gray-600 text-primary focus:ring-primary/20 bg-transparent size-4 transition-colors cursor-pointer; }
+        }
+    </style>
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-gray-200 dark:border-gray-700">
+        <div>
+            <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest opacity-60 mb-3 text-gray-500">
+                <a th:href="@{/}" class="hover:text-primary transition-colors">Trang chủ</a>
+                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                <span class="text-gray-900 dark:text-white">Tìm kiếm</span>
+            </nav>
+            <h1 class="text-2xl md:text-3xl font-black tracking-tight text-gray-900 dark:text-white">Kết quả cho: <span class="text-primary" th:text="'&quot;' + ${keyword} + '&quot;'"></span></h1>
+            <p class="text-sm text-gray-500 mt-2" th:text="'Tìm thấy ' + ${productPage.totalElements} + ' sản phẩm phù hợp'"></p>
+        </div>
+        
+        <div class="flex items-center gap-3 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Sắp xếp:</span>
+            <div class="relative">
+                <select onchange="handleSearchSort(this.value)" class="appearance-none bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 pr-10 text-sm font-bold text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm cursor-pointer">
+                    <option value="newest" th:selected="${activeSort == 'newest'}">Mới nhất</option>
+                    <option value="priceAsc" th:selected="${activeSort == 'priceAsc'}">Giá tăng dần</option>
+                    <option value="priceDesc" th:selected="${activeSort == 'priceDesc'}">Giá giảm dần</option>
+                    <option value="sold" th:selected="${activeSort == 'sold'}">Bán chạy</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">unfold_more</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Grid & Sidebar (Giống Category) -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        
+        <!-- Sidebar Lọc (Tương tự category để UX đồng nhất) -->
+        <aside class="lg:col-span-1 material-card p-6 bg-surface-light dark:bg-surface-dark sticky top-28 hidden lg:block">
+            <div>
+                <h3 class="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-4">Lọc theo khoảng giá</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="priceRange" class="radio-material">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">Dưới 50.000đ</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="priceRange" class="radio-material">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">50.000đ - 150.000đ</span>
+                    </label>
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="radio" name="priceRange" class="radio-material">
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">Trên 150.000đ</span>
+                    </label>
+                </div>
+            </div>
+            <button class="w-full mt-8 material-btn bg-gray-900 dark:bg-white text-white dark:text-gray-900 py-3 rounded-lg text-sm font-bold transition-colors">Áp dụng lọc</button>
+        </aside>
+
+        <!-- List -->
+        <div class="lg:col-span-3">
+            
+            <div th:if="${productPage.content.isEmpty()}" class="material-card p-12 text-center bg-surface-light dark:bg-surface-dark">
+                <span class="material-symbols-outlined text-7xl text-gray-300 mb-4">search_off</span>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Không tìm thấy kết quả</h3>
+                <p class="text-sm text-gray-500 mb-6">Xin lỗi, chúng tôi không tìm thấy sản phẩm nào khớp với từ khóa của bạn.</p>
+                <a th:href="@{/products}" class="material-btn bg-primary text-white px-6 py-2.5 rounded-lg text-sm hover:bg-primary-dark">Xem tất cả sách</a>
+            </div>
+
+            <!-- Card Sản phẩm -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                <div th:each="prod : ${productPage.content}" class="material-card group flex flex-col h-full overflow-hidden hover:-translate-y-2 cursor-pointer relative" 
+                     th:data-url="@{/product/{slug}(slug=${prod.slug})}" 
+                     onclick="window.location.href=this.getAttribute('data-url')">
+                     
+                    <div class="relative aspect-[3/4] bg-gray-100 dark:bg-white/5 overflow-hidden p-4 flex items-center justify-center">
+                        <img th:if="${prod.thumbnail != null}" th:src="${prod.thumbnail}" alt="Product" class="w-full h-full object-contain shadow-md group-hover:scale-105 transition-transform duration-300"/>
+                        <span th:unless="${prod.thumbnail != null}" class="material-symbols-outlined text-4xl text-gray-300">menu_book</span>
+                        
+                        <button th:data-id="${prod.id}" onclick="addToWishlist(this.getAttribute('data-id'), event)"
+                                class="absolute top-3 left-3 bg-white/80 dark:bg-black/50 backdrop-blur text-gray-500 hover:text-primary dark:text-gray-300 dark:hover:text-primary size-8 rounded-full shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                            <span class="material-symbols-outlined text-[18px]">favorite</span>
+                        </button>
+
+                        <button th:data-id="${prod.id}" onclick="addToCart(this.getAttribute('data-id'), 1, event)"
+                                class="absolute bottom-3 right-3 bg-white dark:bg-primary text-gray-800 dark:text-white size-10 rounded-full shadow-material-2 flex items-center justify-center scale-0 group-hover:scale-100 transition-transform duration-200 hover:bg-gray-100 z-10">
+                            <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+                        </button>
+                    </div>
+
+                    <div class="p-4 flex flex-col flex-1 bg-white dark:bg-surface-dark relative z-10">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1" th:text="${prod.categoryName != null ? prod.categoryName : 'Khác'}">Danh mục</p>
+                        <h4 class="font-medium text-sm md:text-base text-gray-900 dark:text-white line-clamp-2 mb-2 group-hover:text-primary transition-colors" th:text="${prod.name}">Tên sản phẩm</h4>
+                        <div class="mt-auto flex items-center justify-between">
+                            <p class="text-primary font-bold text-base md:text-lg" th:text="${#numbers.formatInteger(prod.price, 0, 'COMMA')} + 'đ'">0đ</p>
+                            <div class="flex items-center gap-0.5 text-yellow-500">
+                                <span class="material-symbols-outlined text-sm fill-1">star</span>
+                                <span class="text-xs font-bold text-gray-500" th:text="${prod.averageRating != null ? prod.averageRating : '0.0'}">5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${productPage.totalPages > 1}" class="flex justify-center items-center gap-2 mt-12">
+                <a th:if="${productPage.hasPrevious()}" 
+                   th:href="@{/search(page=${productPage.number - 1}, q=${keyword}, sort=${activeSort})}" 
+                   class="size-10 rounded-xl border border-gray-200 dark:border-gray-800 flex items-center justify-center hover:border-primary text-gray-400 hover:text-primary transition-all">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </a>
+
+                <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar max-w-[200px] sm:max-w-none">
+                    <th:block th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}">
+                        <a th:href="@{/search(page=${i}, q=${keyword}, sort=${activeSort})}" 
+                           th:text="${i + 1}"
+                           th:class="${i == productPage.number} ? 'size-10 rounded-xl bg-primary text-white flex items-center justify-center font-black text-xs shadow-lg shadow-primary/30 shrink-0' : 'size-10 rounded-xl bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 flex items-center justify-center font-bold text-xs text-gray-500 hover:border-primary transition-all shrink-0'">
+                        </a>
+                    </th:block>
+                </div>
+
+                <a th:if="${productPage.hasNext()}" 
+                   th:href="@{/search(page=${productPage.number + 1}, q=${keyword}, sort=${activeSort})}" 
+                   class="size-10 rounded-xl border border-gray-200 dark:border-gray-800 flex items-center justify-center hover:border-primary text-gray-400 hover:text-primary transition-all">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </a>
+            </div>
+            
+        </div>
+    </div>
+</main>
+
+<th:block layout:fragment="scripts">
+    <script>
+        function handleSearchSort(sortValue) {
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('sort', sortValue);
+            window.location.href = '/search?' + urlParams.toString();
+        }
+    </script>
+</th:block>
+
+</body>
+</html>

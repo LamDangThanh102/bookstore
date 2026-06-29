@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{admin/layouts/layout.html}" th:with="title='Lịch sử Giao dịch'">
+<head><title>Lịch sử Giao dịch</title></head>
+<body>
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">Lịch sử Giao dịch</h2>
+            <p class="text-sm text-gray-500 mt-1">Theo dõi các khoản thanh toán từ VNPAY, MoMo, Chuyển khoản, COD.</p>
+        </div>
+    </div>
+
+    <div class="admin-card overflow-hidden shadow-sm">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+            <thead>
+                <tr class="bg-gray-50 dark:bg-[#121212] border-b border-border-light dark:border-border-dark text-[11px] uppercase tracking-widest text-gray-500">
+                    <th class="px-6 py-4 font-bold">Mã GD</th>
+                    <th class="px-6 py-4 font-bold">Mã Đơn hàng</th>
+                    <th class="px-6 py-4 font-bold text-right">Số tiền</th>
+                    <th class="px-6 py-4 font-bold text-center">Phương thức</th>
+                    <th class="px-6 py-4 font-bold text-center">Trạng thái</th>
+                    <th class="px-6 py-4 font-bold">Ngày tạo</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-gray-100 dark:divide-border-dark bg-white dark:bg-surface-dark">
+                <tr th:if="${payments == null or payments.isEmpty()}">
+                    <td colspan="6" class="py-12 text-center text-gray-400">Chưa có giao dịch nào.</td>
+                </tr>
+                <tr th:each="p : ${payments}" class="hover:bg-gray-50 dark:hover:bg-white/5">
+                    <td class="px-6 py-4 font-mono text-gray-500 text-xs" th:text="${p.transactionId != null ? p.transactionId : 'N/A'}"></td>
+                    <td class="px-6 py-4 font-bold text-primary">
+                        <a th:href="@{/admin/orders/{id}(id=${p.order.id})}" th:text="'#ORD-' + ${p.order.id}"></a>
+                    </td>
+                    <td class="px-6 py-4 font-black text-gray-900 dark:text-white text-right" th:text="${#numbers.formatInteger(p.amount, 0, 'COMMA')} + 'đ'"></td>
+                    <td class="px-6 py-4 text-center font-bold text-gray-600 dark:text-gray-300" th:text="${p.method}">COD</td>
+                    <td class="px-6 py-4 text-center">
+                        <span th:if="${p.status.name() == 'SUCCESS'}" class="status-badge bg-emerald-100 text-emerald-600">Thành công</span>
+                        <span th:if="${p.status.name() == 'PENDING'}" class="status-badge bg-amber-100 text-amber-600">Chờ TT</span>
+                        <span th:if="${p.status.name() == 'FAILED'}" class="status-badge bg-red-100 text-red-600">Thất bại</span>
+                        <span th:if="${p.status.name() == 'REFUNDED'}" class="status-badge bg-gray-100 text-gray-500">Hoàn tiền</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-500 text-xs" th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title='Cài đặt hệ thống'">
+<head>
+    <title>Cài đặt hệ thống</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark">
+
+    <!-- Page Title & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+                Cài đặt hệ thống
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Cấu hình thông tin cửa hàng, vận chuyển và thanh toán.
+            </p>
+        </div>
+        <!-- CHUYỂN NÚT LƯU LÊN ĐÂY -->
+        <div class="flex items-center shrink-0">
+            <button type="submit" form="settings-form"
+                    class="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                Lưu cài đặt
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="flex gap-1 bg-gray-100 dark:bg-[#0f1115] p-1 rounded-xl mb-6 overflow-x-auto hide-scrollbar">
+        <!-- Mặc định chọn tab Cửa hàng khi mới vào trang -->
+        <a th:href="@{/admin/settings(tab='general')}"
+           th:classappend="${tab == null or tab == 'general'} ? 'bg-surface-light dark:bg-surface-dark text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold
+                  transition-all whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">store</span> Cửa hàng
+        </a>
+        <a th:href="@{/admin/settings(tab='shipping')}"
+           th:classappend="${tab == 'shipping'} ? 'bg-surface-light dark:bg-surface-dark text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold
+                  transition-all whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">local_shipping</span> Vận chuyển
+        </a>
+        <a th:href="@{/admin/settings(tab='payment')}"
+           th:classappend="${tab == 'payment'} ? 'bg-surface-light dark:bg-surface-dark text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold
+                  transition-all whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">payments</span> Thanh toán
+        </a>
+        <a th:href="@{/admin/settings(tab='email')}"
+           th:classappend="${tab == 'email'} ? 'bg-surface-light dark:bg-surface-dark text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold
+                  transition-all whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">mail</span> Email
+        </a>
+        <a th:href="@{/admin/settings(tab='seo')}"
+           th:classappend="${tab == 'seo'} ? 'bg-surface-light dark:bg-surface-dark text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold
+                  transition-all whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]">search</span> SEO
+        </a>
+    </div>
+
+    <!-- ══════════════════════════ TAB 1: CỬA HÀNG ══════════════════════════ -->
+    <div th:if="${tab == null or tab == 'general'}">
+        <!-- Đã thêm id="settings-form" -->
+        <form id="settings-form" th:action="@{/admin/settings/general}" method="post" enctype="multipart/form-data" class="space-y-6">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-6">
+
+                    <section class="admin-card p-6">
+                        <div class="flex items-center gap-2 mb-5">
+                            <span class="material-symbols-outlined text-primary">store</span>
+                            <h3 class="text-base font-bold">Thông tin cơ bản</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                    Tên cửa hàng <span class="text-red-500">*</span>
+                                </label>
+                                <input name="store_name" type="text"
+                                       th:value="${settings != null ? settings['store_name'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark
+                                              dark:bg-surface-dark focus:border-primary focus:ring-primary
+                                              text-sm p-3"
+                                       placeholder="Fahasa Tech"/>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Email</label>
+                                    <input name="store_email" type="email" th:value="${settings != null ? settings['store_email'] : ''}"
+                                           class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                           placeholder="contact@fahasatech.vn"/>
+                                </div>
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Số điện thoại</label>
+                                    <input name="store_phone" type="text" th:value="${settings != null ? settings['store_phone'] : ''}"
+                                           class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                           placeholder="0912 345 678"/>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Địa chỉ</label>
+                                <input name="store_address" type="text" th:value="${settings != null ? settings['store_address'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                       placeholder="Số 1 Đinh Tiên Hoàng, Quận 1, TP.HCM"/>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                    Mô tả ngắn <span class="text-gray-400 font-normal">(footer)</span>
+                                </label>
+                                <textarea name="store_description" rows="3"
+                                          th:text="${settings != null ? settings['store_description'] : ''}"
+                                          class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3 resize-none"
+                                          placeholder="Nền tảng tri thức số hiện đại..."></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="admin-card p-6">
+                        <div class="flex items-center gap-2 mb-5">
+                            <span class="material-symbols-outlined text-primary">share</span>
+                            <h3 class="text-base font-bold">Mạng xã hội</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Facebook URL</label>
+                                <input name="social_facebook" type="url" th:value="${settings != null ? settings['social_facebook'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                       placeholder="https://facebook.com/fahasatech"/>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Zalo</label>
+                                <input name="social_zalo" type="text" th:value="${settings != null ? settings['social_zalo'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                       placeholder="0912 345 678"/>
+                            </div>
+                            <div class="flex flex-col gap-1.5">
+                                <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Instagram URL</label>
+                                <input name="social_instagram" type="url" th:value="${settings != null ? settings['social_instagram'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                       placeholder="https://instagram.com/fahasatech"/>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Logo -->
+                <div>
+                    <section class="admin-card p-6">
+                        <div class="flex items-center gap-2 mb-5">
+                            <span class="material-symbols-outlined text-primary">image</span>
+                            <h3 class="text-base font-bold">Logo</h3>
+                        </div>
+                        <div id="logo-preview"
+                             class="w-full aspect-video rounded-xl border-2 border-dashed
+                                    border-border-light dark:border-border-dark
+                                    bg-gray-50 dark:bg-[#0f1115] mb-4
+                                    flex items-center justify-center overflow-hidden">
+                            <img th:if="${settings != null and settings['store_logo'] != null and settings['store_logo'] != ''}"
+                                 th:src="${settings['store_logo']}"
+                                 class="max-h-full max-w-full object-contain p-2" alt="Logo"/>
+                            <span th:unless="${settings != null and settings['store_logo'] != null and settings['store_logo'] != ''}"
+                                  class="material-symbols-outlined text-5xl text-gray-300">image</span>
+                        </div>
+                        <label class="flex flex-col items-center justify-center w-full py-4
+                                      border-2 border-dashed border-border-light dark:border-border-dark
+                                      rounded-xl cursor-pointer
+                                      hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                            <span class="material-symbols-outlined text-2xl text-gray-300 mb-1">upload_file</span>
+                            <span class="text-xs text-gray-500 text-center">Click để tải logo mới</span>
+                            <input type="file" name="logoFile" accept="image/*"
+                                   class="hidden" onchange="previewLogo(this)"/>
+                        </label>
+                        <p class="text-xs text-gray-400 mt-2 text-center">Khuyến nghị: 200×60px, PNG</p>
+                    </section>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- ══════════════════════════ TAB 2: VẬN CHUYỂN ══════════════════════════ -->
+    <div th:if="${tab == 'shipping'}">
+        <form id="settings-form" th:action="@{/admin/settings/shipping}" method="post" class="space-y-6">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+            <section class="admin-card p-6 max-w-2xl">
+                <div class="flex items-center gap-2 mb-5">
+                    <span class="material-symbols-outlined text-primary">local_shipping</span>
+                    <h3 class="text-base font-bold">Cài đặt vận chuyển</h3>
+                </div>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Phí ship mặc định (VND)</label>
+                            <div class="relative">
+                                <input name="shipping_fee_default" type="number" min="0"
+                                       th:value="${settings != null ? settings['shipping_fee_default'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3 pr-10"/>
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm select-none">đ</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Miễn phí ship từ (VND)</label>
+                            <div class="relative">
+                                <input name="shipping_free_from" type="number" min="0"
+                                       th:value="${settings != null ? settings['shipping_free_from'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3 pr-10"/>
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm select-none">đ</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Đơn vị vận chuyển</label>
+                        <select name="shipping_provider"
+                                class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3">
+                            <option value="GHTK"   th:selected="${settings != null and settings['shipping_provider'] == 'GHTK'}">Giao Hàng Tiết Kiệm (GHTK)</option>
+                            <option value="GHN"    th:selected="${settings != null and settings['shipping_provider'] == 'GHN'}">Giao Hàng Nhanh (GHN)</option>
+                            <option value="MANUAL" th:selected="${settings != null and settings['shipping_provider'] == 'MANUAL'}">Nội bộ / Tự giao</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Giao hàng tối thiểu (ngày)</label>
+                            <input name="shipping_days_min" type="number" min="1"
+                                   th:value="${settings != null ? settings['shipping_days_min'] : ''}"
+                                   class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"/>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Giao hàng tối đa (ngày)</label>
+                            <input name="shipping_days_max" type="number" min="1"
+                                   th:value="${settings != null ? settings['shipping_days_max'] : ''}"
+                                   class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"/>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Ghi chú <span class="text-gray-400 font-normal">(hiện trang checkout)</span>
+                        </label>
+                        <textarea name="shipping_note" rows="3" th:text="${settings != null ? settings['shipping_note'] : ''}"
+                                  class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3 resize-none"
+                                  placeholder="Lưu ý: không giao hàng vào Chủ nhật..."></textarea>
+                    </div>
+                    <!-- Preview -->
+                    <div class="p-4 bg-gray-50 dark:bg-[#0f1115] rounded-xl
+                                border border-border-light dark:border-border-dark">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Xem trước</p>
+                        <p class="text-sm text-gray-700 dark:text-gray-300">
+                            Phí giao hàng: <strong id="preview-fee">30.000đ</strong>
+                            — Miễn phí từ <strong id="preview-free">300.000đ</strong>
+                        </p>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Giao trong <strong id="preview-days">2–5</strong> ngày làm việc
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </div>
+
+    <!-- ══════════════════════════ TAB 3: THANH TOÁN ══════════════════════════ -->
+    <div th:if="${tab == 'payment'}">
+        <form id="settings-form" th:action="@{/admin/settings/payment}" method="post" enctype="multipart/form-data" class="space-y-6">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- COD -->
+                <section class="admin-card p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">payments</span>
+                            <h3 class="text-base font-bold">Thanh toán khi nhận hàng (COD)</h3>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="payment_cod_enabled" value="1"
+                                   th:checked="${settings != null and settings['payment_cod_enabled'] == '1'}"
+                                   class="sr-only peer"/>
+                            <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer
+                                        peer-checked:after:translate-x-full peer-checked:after:border-white
+                                        after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+                                        after:bg-white after:border after:rounded-full
+                                        after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+                    <p class="text-sm text-gray-500">Khách hàng thanh toán tiền mặt khi nhận hàng.</p>
+                </section>
+                <!-- Chuyển khoản -->
+                <section class="admin-card p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">account_balance</span>
+                            <h3 class="text-base font-bold">Chuyển khoản ngân hàng</h3>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="payment_bank_enabled" value="1"
+                                   th:checked="${settings != null and settings['payment_bank_enabled'] == '1'}"
+                                   class="sr-only peer"/>
+                            <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer
+                                        peer-checked:after:translate-x-full peer-checked:after:border-white
+                                        after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+                                        after:bg-white after:border after:rounded-full
+                                        after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="flex flex-col gap-1">
+                                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Số TK</label>
+                                <input name="payment_bank_number" type="text" th:value="${settings != null ? settings['payment_bank_number'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-2.5"
+                                       placeholder="1234567890"/>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Ngân hàng</label>
+                                <input name="payment_bank_name" type="text" th:value="${settings != null ? settings['payment_bank_name'] : ''}"
+                                       class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-2.5"
+                                       placeholder="Vietcombank"/>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Chủ TK</label>
+                            <input name="payment_bank_owner" type="text" th:value="${settings != null ? settings['payment_bank_owner'] : ''}"
+                                   class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-2.5"
+                                   placeholder="NGUYEN VAN A"/>
+                        </div>
+                        <div class="flex gap-3 items-start">
+                            <div class="w-24 h-24 rounded-xl border-2 border-dashed border-border-light dark:border-border-dark bg-gray-50 dark:bg-[#0f1115] flex items-center justify-center overflow-hidden shrink-0">
+                                <img th:if="${settings != null and settings['payment_bank_qr'] != null and settings['payment_bank_qr'] != ''}"
+                                     th:src="${settings['payment_bank_qr']}" class="w-full h-full object-cover" alt="QR"/>
+                                <span th:unless="${settings != null and settings['payment_bank_qr'] != null and settings['payment_bank_qr'] != ''}"
+                                      class="material-symbols-outlined text-3xl text-gray-300">qr_code</span>
+                            </div>
+                            <div class="flex-1">
+                                <label class="flex flex-col items-center justify-center w-full py-3 border-2 border-dashed border-border-light dark:border-border-dark rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                    <span class="text-xs text-gray-500 text-center">Tải QR code ngân hàng</span>
+                                    <input type="file" name="bankQrFile" accept="image/*" class="hidden"/>
+                                </label>
+                                <textarea name="payment_bank_note" rows="2" th:text="${settings != null ? settings['payment_bank_note'] : ''}"
+                                          class="w-full mt-2 rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-xs p-2 resize-none"
+                                          placeholder="Nội dung CK: [Mã đơn] [Tên KH]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </form>
+    </div>
+
+    <!-- ══════════════════════════ TAB 4: EMAIL ══════════════════════════ -->
+    <div th:if="${tab == 'email'}">
+        <form id="settings-form" th:action="@{/admin/settings/email}" method="post" class="space-y-6">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+            <section class="admin-card p-6 max-w-2xl">
+                <div class="flex items-center gap-2 mb-5">
+                    <span class="material-symbols-outlined text-primary">mail</span>
+                    <h3 class="text-base font-bold">Cài đặt email</h3>
+                </div>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Địa chỉ gửi (From)</label>
+                            <input name="mail_from_address" type="email" th:value="${settings != null ? settings['mail_from_address'] : ''}"
+                                   class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                   placeholder="no-reply@fahasatech.vn"/>
+                        </div>
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Tên người gửi</label>
+                            <input name="mail_from_name" type="text" th:value="${settings != null ? settings['mail_from_name'] : ''}"
+                                   class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                                   placeholder="Fahasa Tech"/>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-border-light dark:border-border-dark">
+                        <p class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-4">Thông báo tự động</p>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between cursor-pointer p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-200">Email xác nhận đơn hàng</p>
+                                    <p class="text-xs text-gray-400 mt-0.5">Gửi ngay sau khi khách đặt hàng thành công</p>
+                                </div>
+                                <div class="relative inline-flex items-center ml-4 shrink-0">
+                                    <input type="checkbox" name="notify_order_confirmed" value="1"
+                                           th:checked="${settings != null and settings['notify_order_confirmed'] == '1'}" class="sr-only peer"/>
+                                    <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                </div>
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-200">Email giao hàng thành công</p>
+                                    <p class="text-xs text-gray-400 mt-0.5">Gửi khi trạng thái đơn chuyển sang "Đã giao"</p>
+                                </div>
+                                <div class="relative inline-flex items-center ml-4 shrink-0">
+                                    <input type="checkbox" name="notify_order_delivered" value="1"
+                                           th:checked="${settings != null and settings['notify_order_delivered'] == '1'}" class="sr-only peer"/>
+                                    <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </div>
+
+    <!-- ══════════════════════════ TAB 5: SEO ══════════════════════════ -->
+    <div th:if="${tab == 'seo'}">
+        <form id="settings-form" th:action="@{/admin/settings/seo}" method="post" class="space-y-6">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+            <section class="admin-card p-6 max-w-2xl">
+                <div class="flex items-center gap-2 mb-5">
+                    <span class="material-symbols-outlined text-primary">search</span>
+                    <h3 class="text-base font-bold">SEO &amp; Analytics</h3>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Meta title trang chủ</label>
+                        <input name="seo_meta_title" type="text" th:value="${settings != null ? settings['seo_meta_title'] : ''}" maxlength="60"
+                               class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3"
+                               placeholder="Fahasa Tech - Nhà sách công nghệ" oninput="updateSeoPreview()"/>
+                        <p class="text-xs text-gray-400">Tối đa 60 ký tự</p>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Meta description</label>
+                        <textarea name="seo_meta_description" rows="3" th:text="${settings != null ? settings['seo_meta_description'] : ''}"
+                                  maxlength="160"
+                                  class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3 resize-none"
+                                  placeholder="Mua sách online giá tốt tại Fahasa Tech"
+                                  oninput="updateSeoPreview()"></textarea>
+                        <p class="text-xs text-gray-400">Tối đa 160 ký tự</p>
+                    </div>
+                    <!-- Google Search Preview -->
+                    <div class="p-4 bg-white dark:bg-surface-dark rounded-xl border border-border-light dark:border-border-dark">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Xem trước Google Search</p>
+                        <p class="text-xs text-green-700 dark:text-green-400 mb-0.5">fahasatech.vn</p>
+                        <p id="seo-title-preview" class="text-blue-600 dark:text-blue-400 text-base font-medium truncate">Fahasa Tech - Nhà sách công nghệ</p>
+                        <p id="seo-desc-preview" class="text-sm text-gray-500 mt-0.5 line-clamp-2 leading-relaxed">Mua sách online giá tốt tại Fahasa Tech</p>
+                    </div>
+                    <div class="flex flex-col gap-1.5 pt-2 border-t border-border-light dark:border-border-dark">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Google Analytics ID</label>
+                        <input name="seo_google_analytics" type="text" th:value="${settings != null ? settings['seo_google_analytics'] : ''}"
+                               class="w-full rounded-xl border-border-light dark:border-border-dark dark:bg-surface-dark focus:border-primary focus:ring-primary text-sm p-3 font-mono"
+                               placeholder="G-XXXXXXXXXX"/>
+                        <p class="text-xs text-gray-400">Google Analytics 4 Measurement ID</p>
+                    </div>
+                </div>
+            </section>
+        </form>
+    </div>
+
+    <!-- Scripts dùng thẻ script thẳng vào thẻ main -->
+    <script>
+        function previewLogo(input) {
+            if (!input.files || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const preview = document.getElementById('logo-preview');
+                if (preview) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="max-h-full max-w-full object-contain p-2" alt="Logo"/>`;
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // Shipping preview
+        function updateShippingPreview() {
+            const fmt = v => parseInt(v || 0).toLocaleString('vi-VN') + 'đ';
+            const fee  = document.querySelector('[name="shipping_fee_default"]')?.value;
+            const free = document.querySelector('[name="shipping_free_from"]')?.value;
+            const min  = document.querySelector('[name="shipping_days_min"]')?.value;
+            const max  = document.querySelector('[name="shipping_days_max"]')?.value;
+            const el   = id => document.getElementById(id);
+            if (el('preview-fee'))  el('preview-fee').textContent  = fmt(fee);
+            if (el('preview-free')) el('preview-free').textContent = fmt(free);
+            if (el('preview-days')) el('preview-days').textContent = `${min || 2}–${max || 5}`;
+        }
+        document.querySelector('[name="shipping_fee_default"]')?.addEventListener('input', updateShippingPreview);
+        document.querySelector('[name="shipping_free_from"]')?.addEventListener('input', updateShippingPreview);
+        document.querySelector('[name="shipping_days_min"]')?.addEventListener('input', updateShippingPreview);
+        document.querySelector('[name="shipping_days_max"]')?.addEventListener('input', updateShippingPreview);
+        // Call once on load
+        if(document.querySelector('[name="shipping_fee_default"]')) {
+            updateShippingPreview();
+        }
+
+        // SEO preview
+        function updateSeoPreview() {
+            const title = document.querySelector('[name="seo_meta_title"]')?.value;
+            const desc  = document.querySelector('[name="seo_meta_description"]')?.value;
+            if (title) document.getElementById('seo-title-preview').textContent = title;
+            if (desc)  document.getElementById('seo-desc-preview').textContent  = desc;
+        }
+        // Call once on load
+        if(document.querySelector('[name="seo_meta_title"]')) {
+           updateSeoPreview();
+        }
+    </script>
+</main>
+
+</body>
+</html>

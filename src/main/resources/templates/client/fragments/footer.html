@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="bg-white pt-12 pb-6 border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <!-- Cột 1: Về chúng tôi -->
+            <div>
+                <a th:href="@{/}" class="flex items-center gap-2 mb-4">
+                    <div class="bg-primary size-8 rounded-lg flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined text-[20px]">bolt</span>
+                    </div>
+                    <h2 class="font-black text-xl uppercase text-primary">Fahasa<span class="text-gray-900">Tech</span></h2>
+                </a>
+                <p class="text-sm text-gray-500 leading-relaxed mb-5">Nhà sách trực tuyến hàng đầu, cung cấp hàng triệu tựa sách chất lượng với dịch vụ giao hàng siêu tốc và giá cả cạnh tranh nhất.</p>
+                <div class="flex items-center gap-3">
+                    <a href="#" class="size-9 rounded-full bg-blue-600 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md font-bold">F</a>
+                    <a href="#" class="size-9 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md font-bold">In</a>
+                    <a href="#" class="size-9 rounded-full bg-red-600 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md font-bold">Yt</a>
+                </div>
+            </div>
+
+            <!-- Cột 2: Hỗ trợ khách hàng -->
+            <div>
+                <h3 class="font-black text-gray-900 uppercase tracking-widest mb-5 text-sm">Hỗ trợ khách hàng</h3>
+                <ul class="space-y-3 text-sm font-medium text-gray-500">
+                    <li><a href="#" class="hover:text-primary transition-colors">Chính sách đổi trả - Hoàn tiền</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Chính sách bảo mật thông tin</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Phương thức thanh toán</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Phương thức vận chuyển</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Hướng dẫn mua hàng</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 3: Tài khoản -->
+            <div>
+                <h3 class="font-black text-gray-900 uppercase tracking-widest mb-5 text-sm">Tài khoản của bạn</h3>
+                <ul class="space-y-3 text-sm font-medium text-gray-500">
+                    <li><a th:href="@{/login}" class="hover:text-primary transition-colors">Đăng nhập / Đăng ký</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Lịch sử mua hàng</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Danh sách yêu thích</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Mã giảm giá (Coupon)</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 4: Liên hệ -->
+            <div>
+                <h3 class="font-black text-gray-900 uppercase tracking-widest mb-5 text-sm">Thông tin liên hệ</h3>
+                <ul class="space-y-4 text-sm font-medium text-gray-600">
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-primary shrink-0">location_on</span> 
+                        Số 1 Đinh Tiên Hoàng, Phường Đa Kao, Quận 1, TP. HCM
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-primary shrink-0">call</span> 
+                        <span class="font-bold text-gray-900">1900 1234</span> <span class="text-xs text-gray-400 font-normal">(8:00 - 21:00)</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-primary shrink-0">mail</span> 
+                        contact@fahasatech.vn
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-100 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">© 2026 Fahasa Tech. Bản quyền thuộc về Nhóm Phát Triển.</p>
+            <div class="flex gap-3">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Paypal_2014_logo.png/120px-Paypal_2014_logo.png" class="h-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer" alt="PayPal">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Stripe_Logo%2C_revised_2016.svg/120px-Stripe_Logo%2C_revised_2016.svg.png" class="h-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer" alt="Stripe">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/120px-Mastercard-logo.svg.png" class="h-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer" alt="MasterCard">
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

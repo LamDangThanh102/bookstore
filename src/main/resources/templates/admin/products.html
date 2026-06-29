@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/admin-layout}"
+      lang="vi">
+<head>
+    <title>Quản lý Danh mục</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+
+    <!-- Page Title -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100">
+                Quản lý sản phẩm
+            </h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                Tổng cộng
+                <span class="font-bold text-slate-700 dark:text-slate-200"
+                      th:text="${products.totalElements}">0</span>
+                sản phẩm
+            </p>
+        </div>
+        <a th:href="@{/admin/products/create}"
+           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white
+                  font-semibold text-sm hover:bg-primary-dark hover:shadow-lg
+                  hover:shadow-primary/30 transition-all shrink-0">
+            <span class="material-symbols-outlined text-[20px]">add</span>
+            Thêm sản phẩm
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <form th:action="@{/admin/products}" method="get"
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200
+                 dark:border-slate-800 p-4 mb-6 flex flex-wrap gap-3 items-end shadow-sm">
+
+        <!-- Keyword -->
+        <div class="flex-1 min-w-[180px] flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Tìm kiếm
+            </label>
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2
+                             text-slate-400 text-[18px]">search</span>
+                <input name="keyword" type="text"
+                       th:value="${keyword}"
+                       placeholder="Tên sản phẩm..."
+                       class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200
+                              dark:border-slate-700 dark:bg-slate-800 text-sm
+                              focus:border-primary focus:ring-primary"/>
+            </div>
+        </div>
+
+        <!-- Category -->
+        <div class="min-w-[160px] flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Danh mục
+            </label>
+            <select name="categoryId"
+                    class="w-full py-2.5 px-3 rounded-xl border border-slate-200
+                           dark:border-slate-700 dark:bg-slate-800 text-sm
+                           focus:border-primary focus:ring-primary">
+                <option value="">Tất cả</option>
+                <option th:each="cat : ${categories}"
+                        th:value="${cat.id}"
+                        th:text="${cat.name}"
+                        th:selected="${cat.id == categoryId}">Danh mục</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div class="min-w-[140px] flex flex-col gap-1.5">
+            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Trạng thái
+            </label>
+            <select name="status"
+                    class="w-full py-2.5 px-3 rounded-xl border border-slate-200
+                           dark:border-slate-700 dark:bg-slate-800 text-sm
+                           focus:border-primary focus:ring-primary">
+                <option value="">Tất cả</option>
+                <option value="ACTIVE"   th:selected="${status == 'ACTIVE'}">Đang bán</option>
+                <option value="INACTIVE" th:selected="${status == 'INACTIVE'}">Tạm ẩn</option>
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex gap-2">
+            <button type="submit"
+                    class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold
+                           hover:bg-primary-dark transition-all">
+                Lọc
+            </button>
+            <a th:href="@{/admin/products}"
+               class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700
+                      text-sm font-semibold text-slate-600 dark:text-slate-400
+                      hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                Xoá lọc
+            </a>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200
+                dark:border-slate-800 shadow-sm overflow-hidden">
+
+        <!-- Empty state -->
+        <div th:if="${products == null or products.isEmpty()}"
+             class="py-20 text-center text-slate-400">
+            <span class="material-symbols-outlined text-6xl block mb-3">inventory_2</span>
+            <p class="font-semibold text-lg">Chưa có sản phẩm nào</p>
+            <p class="text-sm mt-1">Thêm sản phẩm đầu tiên để bắt đầu.</p>
+            <a th:href="@{/admin/products/create}"
+               class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-xl
+                      bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-all">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                Thêm ngay
+            </a>
+        </div>
+
+        <!-- Table content -->
+        <div th:unless="${products == null or products.isEmpty()}"
+             class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-slate-100 dark:border-slate-800
+                               text-[11px] font-bold uppercase tracking-wider
+                               text-slate-400 dark:text-slate-500">
+                        <th class="px-4 py-3.5 text-left w-12">
+                            <input type="checkbox" class="rounded border-slate-300
+                                   text-primary focus:ring-primary"/>
+                        </th>
+                        <th class="px-4 py-3.5 text-left">Sản phẩm</th>
+                        <th class="px-4 py-3.5 text-left hidden md:table-cell">Danh mục</th>
+                        <th class="px-4 py-3.5 text-right hidden sm:table-cell">Giá bán</th>
+                        <th class="px-4 py-3.5 text-right hidden lg:table-cell">Tồn kho</th>
+                        <th class="px-4 py-3.5 text-center hidden sm:table-cell">Trạng thái</th>
+                        <th class="px-4 py-3.5 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tr th:each="product : ${products}"
+                        class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+
+                        <!-- Checkbox -->
+                        <td class="px-4 py-3.5">
+                            <input type="checkbox" class="rounded border-slate-300
+                                   text-primary focus:ring-primary"/>
+                        </td>
+
+                        <!-- Product info -->
+                        <td class="px-4 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-16 rounded-lg overflow-hidden bg-slate-100
+                                            dark:bg-slate-800 shrink-0 border border-slate-100
+                                            dark:border-slate-700">
+                                    <img th:if="${product.thumbnail != null}"
+                                         th:src="${product.thumbnail}"
+                                         th:alt="${product.name}"
+                                         class="w-full h-full object-cover"/>
+                                    <div th:unless="${product.thumbnail != null}"
+                                         class="w-full h-full flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-slate-300 text-2xl">image</span>
+                                    </div>
+                                </div>
+                                <div class="min-w-0">
+                                    <a th:href="@{/admin/products/edit/{id}(id=${product.id})}"
+                                       class="font-semibold text-slate-900 dark:text-white
+                                              hover:text-primary transition-colors line-clamp-2 leading-tight"
+                                       th:text="${product.name}">Tên sản phẩm</a>
+                                    <p class="text-xs text-slate-400 mt-0.5 font-mono truncate"
+                                       th:text="${product.slug}">slug</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Category -->
+                        <td class="px-4 py-3.5 hidden md:table-cell">
+                            <span class="text-slate-600 dark:text-slate-400"
+                                  th:text="${product.categoryName ?: '—'}">Danh mục</span>
+                        </td>
+
+                        <!-- Price -->
+                        <td class="px-4 py-3.5 text-right hidden sm:table-cell">
+                            <div>
+                                <span class="font-bold text-slate-900 dark:text-white"
+                                      th:text="${#numbers.formatInteger(product.price, 0, 'COMMA') + 'đ'}">0đ</span>
+                                <p th:if="${product.originalPrice != null and product.originalPrice > product.price}"
+                                   class="text-xs text-slate-400 line-through"
+                                   th:text="${#numbers.formatInteger(product.originalPrice, 0, 'COMMA') + 'đ'}">0đ</p>
+                            </div>
+                        </td>
+
+                        <!-- Stock -->
+                        <td class="px-4 py-3.5 text-right hidden lg:table-cell">
+                            <span th:text="${product.stock}"
+                                  th:classappend="${product.stock != null and product.stock <= 5 ? 'text-red-500 font-bold' : 'text-slate-600 dark:text-slate-400'}">
+                                0
+                            </span>
+                        </td>
+
+                        <!-- Status toggle -->
+                        <td class="px-4 py-3.5 text-center hidden sm:table-cell">
+                            <button type="button"
+                                    th:data-id="${product.id}"
+                                    th:data-status="${product.status}"
+                                    onclick="toggleStatus(this)"
+                                    th:classappend="${product.status?.name() == 'ACTIVE'}
+                                        ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full
+                                           text-xs font-bold transition-colors cursor-pointer">
+                                <span class="size-1.5 rounded-full"
+                                      th:classappend="${product.status?.name() == 'ACTIVE'} ? 'bg-green-500' : 'bg-slate-400'"></span>
+                                <span th:text="${product.status?.name() == 'ACTIVE' ? 'Đang bán' : 'Tạm ẩn'}">Status</span>
+                            </button>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="px-4 py-3.5">
+                            <div class="flex items-center justify-end gap-1">
+                                <!-- Edit -->
+                                <a th:href="@{/admin/products/edit/{id}(id=${product.id})}"
+                                   class="p-2 rounded-xl text-slate-400 hover:text-primary
+                                          hover:bg-primary/8 transition-all"
+                                   title="Sửa">
+                                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                                </a>
+
+                                <!-- Delete -->
+                                <form th:action="@{/admin/products/delete/{id}(id=${product.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Xoá sản phẩm này?')">
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}"/>
+                                    <button type="submit"
+                                            class="p-2 rounded-xl text-slate-400 hover:text-red-500
+                                                   hover:bg-red-50 dark:hover:bg-red-900/10 transition-all"
+                                            title="Xoá">
+                                        <span class="material-symbols-outlined text-[20px]">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${products != null and products.totalPages > 1}"
+             class="px-4 py-4 border-t border-slate-100 dark:border-slate-800
+                    flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p class="text-sm text-slate-500">
+                Trang <span class="font-bold text-slate-700 dark:text-slate-200"
+                            th:text="${products.number + 1}">1</span>
+                /
+                <span th:text="${products.totalPages}">1</span>
+                &nbsp;·&nbsp;
+                <span th:text="${products.totalElements}">0</span> sản phẩm
+            </p>
+            <div class="flex items-center gap-1">
+                <!-- Prev -->
+                <a th:if="${!products.first}"
+                   th:href="@{/admin/products(page=${products.number - 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status})}"
+                   class="p-2 rounded-xl border border-slate-200 dark:border-slate-700
+                          text-slate-600 dark:text-slate-400
+                          hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </a>
+                <span th:unless="${!products.first}"
+                      class="p-2 rounded-xl border border-slate-100 dark:border-slate-800
+                             text-slate-300 cursor-not-allowed">
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                </span>
+
+                <!-- Page numbers -->
+                <th:block th:each="i : ${#numbers.sequence(
+                    T(java.lang.Math).max(0, products.number - 2),
+                    T(java.lang.Math).min(products.totalPages - 1, products.number + 2))}">
+                    <a th:href="@{/admin/products(page=${i}, keyword=${keyword}, categoryId=${categoryId}, status=${status})}"
+                       th:text="${i + 1}"
+                       th:classappend="${i == products.number}
+                           ? 'bg-primary text-white border-primary'
+                           : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'"
+                       class="min-w-[36px] h-9 flex items-center justify-center rounded-xl
+                              border text-sm font-semibold transition-all">1</a>
+                </th:block>
+
+                <!-- Next -->
+                <a th:if="${!products.last}"
+                   th:href="@{/admin/products(page=${products.number + 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status})}"
+                   class="p-2 rounded-xl border border-slate-200 dark:border-slate-700
+                          text-slate-600 dark:text-slate-400
+                          hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </a>
+                <span th:unless="${!products.last}"
+                      class="p-2 rounded-xl border border-slate-100 dark:border-slate-800
+                             text-slate-300 cursor-not-allowed">
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script th:inline="javascript">
+    const CSRF_HEADER = /*[[${_csrf.headerName}]]*/ '';
+    const CSRF_TOKEN  = /*[[${_csrf.token}]]*/ '';
+
+    async function toggleStatus(btn) {
+        const id = btn.dataset.id;
+        try {
+            const res  = await fetch(`/admin/products/toggle/${id}`, {
+                method: 'POST',
+                headers: { [CSRF_HEADER]: CSRF_TOKEN }
+            });
+            const text = await res.text();
+            if (text === 'ok') {
+                const isActive = btn.dataset.status === 'ACTIVE';
+                const newStatus = isActive ? 'INACTIVE' : 'ACTIVE';
+                btn.dataset.status = newStatus;
+
+                // Cập nhật UI
+                const dot  = btn.querySelector('span.size-1\\.5');
+                const label = btn.querySelector('span:last-child');
+
+                if (newStatus === 'ACTIVE') {
+                    btn.className = btn.className
+                        .replace('bg-slate-100 text-slate-500 hover:bg-slate-200',
+                                 'bg-green-100 text-green-700 hover:bg-green-200');
+                    dot.className  = dot.className.replace('bg-slate-400', 'bg-green-500');
+                    label.textContent = 'Đang bán';
+                } else {
+                    btn.className = btn.className
+                        .replace('bg-green-100 text-green-700 hover:bg-green-200',
+                                 'bg-slate-100 text-slate-500 hover:bg-slate-200');
+                    dot.className  = dot.className.replace('bg-green-500', 'bg-slate-400');
+                    label.textContent = 'Tạm ẩn';
+                }
+            }
+        } catch (e) {
+            alert('Lỗi kết nối!');
+        }
+    }
+</script>
+</body>
+</html>

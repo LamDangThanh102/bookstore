@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{admin/layouts/layout.html}" th:with="title='Quản lý Tác giả'">
+<head><title>Tác giả</title></head>
+<body>
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8">
+    <input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+    
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">Tác giả & Dịch giả</h2>
+            <p class="text-sm text-gray-500 mt-1">Quản lý hồ sơ tác giả sách trên hệ thống.</p>
+        </div>
+        <a th:href="@{/admin/authors/create}" class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm flex items-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">add</span> Thêm tác giả
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="admin-card overflow-hidden shadow-sm border border-border-light dark:border-border-dark">
+        <table class="w-full text-left border-collapse min-w-[800px]">
+            <thead>
+                <tr class="bg-gray-50/80 dark:bg-[#121212] border-b border-border-light dark:border-border-dark text-[11px] uppercase tracking-widest text-gray-500 font-bold">
+                    <th class="px-6 py-4">Hồ sơ Tác giả</th>
+                    <th class="px-6 py-4">Bút danh</th>
+                    <th class="px-6 py-4 text-center">Trạng thái</th>
+                    <th class="px-6 py-4 text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-gray-100 dark:divide-border-dark bg-white dark:bg-surface-dark">
+                <tr th:if="${authors == null or authors.isEmpty()}">
+                    <td colspan="4" class="py-12 text-center text-gray-400">Chưa có dữ liệu tác giả nào.</td>
+                </tr>
+                <tr th:each="author : ${authors}" class="hover:bg-gray-50 dark:hover:bg-white/5 group transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <img th:src="${author.avatarUrl != null ? author.avatarUrl : 'https://ui-avatars.com/api/?name=' + author.name}" class="size-11 rounded-full object-cover border border-gray-200 dark:border-border-dark" alt="Avatar"/>
+                            <div>
+                                <a th:href="@{/admin/authors/edit/{id}(id=${author.id})}" class="font-bold text-gray-900 dark:text-white hover:text-primary transition-colors block" th:text="${author.name}">Tên</a>
+                                <p class="text-xs text-gray-500 mt-0.5" th:text="${author.nationality != null ? author.nationality : 'Chưa cập nhật quốc tịch'}">Quốc tịch</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-gray-600 dark:text-gray-400 font-medium" th:text="${author.penName}">Bút danh</td>
+                    <td class="px-6 py-4 text-center">
+                        <button type="button" th:onclick="'toggleAuthorStatus(' + ${author.id} + ', this)'"
+                                th:class="${author.isActive} ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60 hover:bg-emerald-100 transition-colors cursor-pointer shadow-sm' : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200/60 hover:bg-slate-100 transition-colors cursor-pointer shadow-sm'">
+                            <span class="material-symbols-outlined text-[16px]" th:text="${author.isActive} ? 'visibility' : 'visibility_off'"></span>
+                            <span class="status-text" th:text="${author.isActive} ? 'Đang hiển thị' : 'Đang ẩn'"></span>
+                        </button>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a th:href="@{/admin/authors/edit/{id}(id=${author.id})}" class="p-2 text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 rounded-lg transition-colors tooltip shadow-sm" title="Sửa thông tin"><span class="material-symbols-outlined text-[18px] block">edit</span></a>
+                            <form th:action="@{/admin/authors/delete/{id}(id=${author.id})}" method="post" onsubmit="return confirm('Bạn có chắc chắn xóa tác giả này?');" class="inline">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+                                <button class="p-2 text-red-600 hover:text-white bg-red-50 hover:bg-red-600 rounded-lg transition-colors tooltip shadow-sm" title="Xóa"><span class="material-symbols-outlined text-[18px] block">delete</span></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Script đổi trạng thái -->
+    <th:block layout:fragment="scripts">
+        <script>
+            async function toggleAuthorStatus(id, btn) {
+                const csrfToken = document.getElementById('csrfToken')?.value || '';
+                try {
+                    const iconSpan = btn.querySelector('.material-symbols-outlined');
+                    const textSpan = btn.querySelector('.status-text');
+                    const oldIcon = iconSpan.innerText;
+                    iconSpan.innerText = 'sync';
+                    iconSpan.classList.add('animate-spin');
+
+                    const res = await fetch('/admin/authors/toggle-status/' + id, { 
+                        method: 'POST', 
+                        headers: { 'X-CSRF-TOKEN': csrfToken }
+                    });
+                    
+                    iconSpan.classList.remove('animate-spin');
+                    
+                    if(res.ok) {
+                        const data = await res.json();
+                        btn.className = data.isActive ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60 hover:bg-emerald-100 transition-colors cursor-pointer shadow-sm' : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200/60 hover:bg-slate-100 transition-colors cursor-pointer shadow-sm';
+                        iconSpan.innerText = data.isActive ? 'visibility' : 'visibility_off';
+                        textSpan.innerText = data.isActive ? 'Đang hiển thị' : 'Đang ẩn';
+                    } else {
+                        iconSpan.innerText = oldIcon;
+                        alert("Không thể thay đổi trạng thái lúc này!");
+                    }
+                } catch(error) {
+                    console.error(error);
+                    alert("Lỗi kết nối tới Server!");
+                }
+            }
+        </script>
+    </th:block>
+</main>
+</body>
+</html>

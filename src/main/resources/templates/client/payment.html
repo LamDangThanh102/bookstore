@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <title>Thanh Toán | Fahasa Tech</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="w-full">
+    
+    <!-- Stepper -->
+    <div class="flex items-center justify-center mb-12 mt-4">
+        <div class="flex items-center gap-4 md:gap-12 relative w-full max-w-2xl justify-center">
+            <div class="absolute top-5 left-[10%] right-[10%] h-0.5 bg-primary -z-10 transition-all"></div>
+            
+            <div class="flex flex-col items-center gap-2 bg-background-light dark:bg-background-dark px-2 md:px-4 z-10 cursor-pointer" onclick="window.location.href='/cart'">
+                <div class="size-10 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shadow-material-2 transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">check</span>
+                </div>
+                <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-primary transition-colors">Giỏ hàng</span>
+            </div>
+            
+            <div class="flex flex-col items-center gap-2 bg-background-light dark:bg-background-dark px-2 md:px-4 z-10">
+                <div class="size-10 rounded-full border-2 border-primary bg-primary text-white flex items-center justify-center font-bold text-sm shadow-material-2 transition-colors">2</div>
+                <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest text-primary transition-colors">Thanh toán</span>
+            </div>
+            
+            <div class="opacity-50 flex flex-col items-center gap-2 bg-background-light dark:bg-background-dark px-2 md:px-4 z-10">
+                <div class="size-10 rounded-full border-2 border-gray-300 dark:border-gray-600 bg-surface-light dark:bg-surface-dark flex items-center justify-center font-bold text-sm text-gray-500 transition-colors">3</div>
+                <span class="text-[10px] md:text-xs font-bold uppercase tracking-widest transition-colors">Hoàn tất</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORM ĐẶT HÀNG -->
+    <form th:action="@{/checkout/process}" method="POST" id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-20">
+        
+        <!-- CSRF Token & Mã Coupon -->
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <input type="hidden" name="couponCode" id="appliedCouponCode" value=""/>
+
+        <!-- THẺ ẨN CHỨA ĐỊA CHỈ ĐÃ LƯU TỪ DATABASE (Giúp JS Auto-select API) -->
+        <input type="hidden" id="savedProvince" th:value="${defaultAddress != null ? defaultAddress.provinceCode : ''}">
+        <input type="hidden" id="savedDistrict" th:value="${defaultAddress != null ? defaultAddress.districtCode : ''}">
+        <input type="hidden" id="savedWard" th:value="${defaultAddress != null ? defaultAddress.wardCode : ''}">
+
+        <!-- Left Column: Shipping & Payment -->
+        <div class="lg:col-span-8 space-y-8">
+            
+            <!-- Shipping Info -->
+            <div class="material-card p-6 md:p-8 bg-surface-light dark:bg-surface-dark">
+                <h3 class="text-lg font-bold uppercase tracking-tight mb-6 flex items-center gap-2 text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-4">
+                    <span class="material-symbols-outlined text-primary">local_shipping</span>
+                    Thông tin giao hàng
+                </h3>
+                
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Họ và tên <span class="text-red-500">*</span></label>
+                            <input name="recipientName" 
+                                   th:value="${defaultAddress != null ? defaultAddress.recipientName : (currentUser != null ? currentUser.name : '')}" 
+                                   required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner" placeholder="Nguyễn Văn A" type="text"/>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Số điện thoại <span class="text-red-500">*</span></label>
+                            <input name="recipientPhone" 
+                                   th:value="${defaultAddress != null ? defaultAddress.recipientPhone : ''}" 
+                                   required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner" placeholder="0901 234 567" type="tel"/>
+                        </div>
+                    </div>
+
+                    <!-- Khu vực Tỉnh/Huyện/Xã tích hợp API -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Tỉnh / Thành phố <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <select id="province" name="provinceCode" required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner appearance-none cursor-pointer">
+                                    <option value="">Chọn Tỉnh/Thành</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[20px]">expand_more</span>
+                            </div>
+                            <input type="hidden" name="provinceName" id="provinceName" th:value="${defaultAddress != null ? defaultAddress.provinceName : ''}">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Quận / Huyện <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <select id="district" name="districtCode" required disabled class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <option value="">Chọn Quận/Huyện</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[20px]">expand_more</span>
+                            </div>
+                            <input type="hidden" name="districtName" id="districtName" th:value="${defaultAddress != null ? defaultAddress.districtName : ''}">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Phường / Xã <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <select id="ward" name="wardCode" required disabled class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <option value="">Chọn Phường/Xã</option>
+                                </select>
+                                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[20px]">expand_more</span>
+                            </div>
+                            <input type="hidden" name="wardName" id="wardName" th:value="${defaultAddress != null ? defaultAddress.wardName : ''}">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Địa chỉ chi tiết (Số nhà, đường) <span class="text-red-500">*</span></label>
+                        <input name="streetAddress" 
+                               th:value="${defaultAddress != null ? defaultAddress.streetAddress : ''}"
+                               required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner" placeholder="Số nhà, tên đường..." type="text"/>
+                    </div>
+                    
+                    <!-- Ghi chú cho đơn hàng -->
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Ghi chú đơn hàng</label>
+                        <textarea name="note" rows="2" class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white shadow-inner" placeholder="Giao ngoài giờ hành chính..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Method -->
+            <div class="material-card p-6 md:p-8 bg-surface-light dark:bg-surface-dark">
+                <h3 class="text-lg font-bold uppercase tracking-tight mb-6 flex items-center gap-2 text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-4">
+                    <span class="material-symbols-outlined text-primary">schedule</span>
+                    Phương thức vận chuyển
+                </h3>
+                <div class="space-y-4">
+                    <label class="relative block cursor-pointer group">
+                        <input type="radio" name="shippingProvider" value="STANDARD" class="peer sr-only" checked>
+                        <div class="p-4 md:p-5 rounded-xl border border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:ring-1 peer-checked:ring-primary shadow-sm">
+                            <div class="flex items-center gap-4">
+                                <div class="size-10 rounded-full bg-white dark:bg-[#121212] border border-gray-200 dark:border-gray-700 flex items-center justify-center peer-checked:text-primary shrink-0 transition-colors">
+                                    <span class="material-symbols-outlined text-gray-400 group-hover:text-primary transition-colors">local_shipping</span>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-sm text-gray-900 dark:text-white">Giao hàng tiêu chuẩn</p>
+                                    <p class="text-xs text-gray-500 mt-1">Dự kiến nhận hàng: <span th:text="${settings != null and settings.get('shipping_days_max') != '' ? settings.get('shipping_days_max') : '3-5'}"></span> ngày</p>
+                                </div>
+                            </div>
+                            <span class="text-sm font-black text-primary tracking-tight" th:text="${settings != null and cart.totalAmount >= T(java.lang.Long).parseLong(settings.get('shipping_free_from')) ? 'Miễn phí' : #numbers.formatInteger(settings.get('shipping_fee_default'), 0, 'COMMA') + 'đ'}">Miễn phí</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="material-card p-6 md:p-8 bg-surface-light dark:bg-surface-dark">
+                <h3 class="text-lg font-bold uppercase tracking-tight mb-6 flex items-center gap-2 text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-4">
+                    <span class="material-symbols-outlined text-primary">payments</span>
+                    Phương thức thanh toán
+                </h3>
+                <div class="space-y-4">
+                    <!-- Option: COD -->
+                    <label th:if="${settings != null and settings.get('payment_cod_enabled') == '1'}" class="relative block cursor-pointer group">
+                        <input type="radio" name="paymentMethod" value="COD" class="peer sr-only payment-method-radio" checked>
+                        <div class="p-4 md:p-5 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:ring-1 peer-checked:ring-primary shadow-sm">
+                            <div class="size-12 bg-white rounded-lg flex items-center justify-center border border-gray-200 shadow-sm shrink-0">
+                                <img src="https://cdn-icons-png.flaticon.com/512/2489/2489756.png" class="size-7 object-contain opacity-80" alt="COD">
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-gray-900 dark:text-white">Thanh toán khi nhận hàng (COD)</p>
+                                <p class="text-xs text-gray-500 mt-1">Thanh toán bằng tiền mặt cho người giao hàng</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <!-- Option: MoMo -->
+                    <label class="relative block cursor-pointer group">
+                        <input type="radio" name="paymentMethod" value="MOMO" class="peer sr-only payment-method-radio">
+                        <div class="p-4 md:p-5 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:ring-1 peer-checked:ring-primary shadow-sm">
+                            <div class="size-12 bg-white rounded-lg flex items-center justify-center border border-gray-200 shadow-sm shrink-0">
+                                <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" class="size-7 object-contain" alt="Momo">
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-gray-900 dark:text-white">Ví điện tử MoMo</p>
+                                <p class="text-xs text-gray-500 mt-1">Quét mã QR qua ứng dụng MoMo để thanh toán</p>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Option: VNPAY -->
+                    <label class="relative block cursor-pointer group">
+                        <input type="radio" name="paymentMethod" value="VNPAY" class="peer sr-only payment-method-radio">
+                        <div class="p-4 md:p-5 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:ring-1 peer-checked:ring-primary shadow-sm">
+                            <div class="size-12 bg-white rounded-lg flex items-center justify-center border border-gray-200 shadow-sm shrink-0 p-1">
+                                <img src="https://vnpay.vn/s1/vnpay/logo.png" class="w-full h-full object-contain" alt="VNPay">
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-gray-900 dark:text-white">Thanh toán qua VNPAY</p>
+                                <p class="text-xs text-gray-500 mt-1">Hỗ trợ quét mã bằng ứng dụng ngân hàng hoặc thẻ ATM/Visa</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <!-- Option: Chuyển khoản ngân hàng -->
+                    <label th:if="${settings != null and settings.get('payment_bank_enabled') == '1'}" class="relative block cursor-pointer group">
+                        <input type="radio" name="paymentMethod" value="BANK_TRANSFER" class="peer sr-only payment-method-radio">
+                        <div class="p-4 md:p-5 rounded-xl border border-gray-200 dark:border-gray-700 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:ring-1 peer-checked:ring-primary shadow-sm">
+                            <div class="size-12 bg-white rounded-lg flex items-center justify-center border border-gray-200 shadow-sm shrink-0">
+                                <span class="material-symbols-outlined text-gray-600 text-2xl">account_balance</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm text-gray-900 dark:text-white">Chuyển khoản trực tiếp (VietQR)</p>
+                                <p class="text-xs text-gray-500 mt-1">Hệ thống sẽ tự động duyệt đơn trong 1-2 phút sau khi CK</p>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Bank Details Box (Hiện ra khi chọn BANK_TRANSFER) -->
+                    <div id="bank-details" class="hidden mt-4 p-5 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-xl transition-all">
+                        <h4 class="text-sm font-bold text-blue-800 dark:text-blue-300 mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">info</span> Thông tin thanh toán an toàn
+                        </h4>
+                        <div class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                            <p>Ngân hàng: <strong class="uppercase" th:text="${settings != null and settings.get('payment_bank_name') != '' ? settings.get('payment_bank_name') : '(Chưa cấu hình)'}">Ngân hàng</strong></p>
+                            <p>Chủ tài khoản: <strong class="uppercase" th:text="${settings != null and settings.get('payment_bank_owner') != '' ? settings.get('payment_bank_owner') : '(Chưa cấu hình)'}">TÊN CTK</strong></p>
+                            <p>Số tài khoản: <strong class="text-primary text-base font-mono tracking-wider" th:text="${settings != null and settings.get('payment_bank_number') != '' ? settings.get('payment_bank_number') : '(Chưa cấu hình)'}">0123456789</strong></p>
+                            
+                            <p th:if="${settings != null and settings.get('payment_bank_note') != ''}" class="text-gray-600 dark:text-gray-400 mt-2 bg-white/50 dark:bg-black/20 p-2 rounded" th:text="${settings.get('payment_bank_note')}"></p>
+
+                            <div class="mt-4 pt-4 border-t border-blue-200/50">
+                                <p class="text-xs font-medium text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]">qr_code_scanner</span>
+                                    Mã VietQR tự động điền nội dung sẽ hiển thị ngay sau khi bạn đặt hàng.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Right Column: Order Summary -->
+        <div class="lg:col-span-4">
+            <div class="material-card p-6 md:p-8 bg-surface-light dark:bg-surface-dark lg:sticky lg:top-32 border-t-4 border-t-primary">
+                <h3 class="text-lg font-bold uppercase tracking-tight mb-6 text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-4">
+                    Đơn hàng <span th:text="'(' + ${cart.totalQuantity} + ' sản phẩm)'"></span>
+                </h3>
+                
+                <!-- Mini Product List -->
+                <div class="space-y-4 mb-6 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
+                    
+                    <div th:each="item : ${cart.items}" class="flex gap-4 items-center">
+                        <div class="size-16 bg-gray-50 dark:bg-white/5 rounded-lg p-1 border border-gray-100 dark:border-white/5 flex-shrink-0 relative bg-white">
+                            <span th:if="${item.variantName != null}" class="absolute -top-1 -right-1 h-4 min-w-4 px-1 bg-primary text-white text-[8px] font-bold rounded-full flex items-center justify-center shadow-sm" th:text="${#strings.substring(item.variantName,0,1)}">C</span>
+                            <img th:src="${item.thumbnail}" class="w-full h-full object-contain">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-gray-900 dark:text-white truncate" th:title="${item.productName}" th:text="${item.productName}">Tên sách</p>
+                            <p th:if="${item.variantName != null}" class="text-[10px] text-gray-500 truncate" th:text="${item.variantName}">Biến thể</p>
+                            <div class="flex justify-between items-center mt-1">
+                                <span class="text-xs font-bold text-gray-500 bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded" th:text="'x' + ${item.quantity}">x1</span>
+                                <span class="text-sm font-black text-primary" th:text="${#numbers.formatInteger(item.subtotal, 0, 'COMMA')} + 'đ'">0đ</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <!-- KHU VỰC MÃ GIẢM GIÁ (COUPON) -->
+                <div class="mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
+                    <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">local_offer</span> Mã giảm giá
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="couponInput" class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2.5 text-sm uppercase focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white" placeholder="Ví dụ: FREESHIP, GIAM20K...">
+                        <button type="button" id="applyCouponBtn" class="bg-gray-800 dark:bg-gray-700 text-white px-4 py-2.5 rounded-lg text-sm font-bold hover:bg-gray-900 dark:hover:bg-gray-600 transition-colors whitespace-nowrap shadow-sm">Áp dụng</button>
+                        <!-- Nút Xóa mã (ẩn mặc định) -->
+                        <button type="button" id="removeCouponBtn" class="hidden bg-red-100 text-red-600 px-3 py-2.5 rounded-lg hover:bg-red-200 transition-colors shadow-sm" title="Bỏ mã giảm giá">
+                            <span class="material-symbols-outlined text-[18px] pt-1">close</span>
+                        </button>
+                    </div>
+                    <p id="couponMessage" class="text-xs mt-2 hidden transition-all"></p>
+                </div>
+
+                <!-- TÓM TẮT THÀNH TIỀN -->
+                <div class="space-y-4 pb-6 border-b border-gray-100 dark:border-gray-700">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500 dark:text-gray-400">Tạm tính</span>
+                        <span class="font-bold text-gray-900 dark:text-white" id="subtotalDisplay" th:data-value="${cart.totalAmount}" th:text="${#numbers.formatInteger(cart.totalAmount, 0, 'COMMA')} + 'đ'">0đ</span>
+                    </div>
+                    
+                    <!-- Dòng hiển thị số tiền được giảm (ẩn mặc định) -->
+                    <div class="flex justify-between text-sm items-center hidden" id="discountRow">
+                        <span class="text-gray-500 dark:text-gray-400">Giảm giá <span id="discountTag" class="text-[9px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded ml-1 uppercase"></span></span>
+                        <span class="font-bold text-green-600" id="discountDisplay">-0đ</span>
+                    </div>
+
+                    <div class="flex justify-between text-sm items-center">
+                        <span class="text-gray-500 dark:text-gray-400">Phí vận chuyển</span>
+                        <!-- Xử lý hiển thị phí -->
+                        <span class="font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded text-[10px] uppercase tracking-widest" 
+                              id="freeShippingLabel"
+                              th:if="${settings != null and cart.totalAmount >= T(java.lang.Long).parseLong(settings.get('shipping_free_from'))}">Miễn phí</span>
+                        
+                        <span class="font-bold text-gray-900 dark:text-white" 
+                              id="shippingFeeDisplay"
+                              th:if="${settings != null and cart.totalAmount < T(java.lang.Long).parseLong(settings.get('shipping_free_from'))}"
+                              th:text="${#numbers.formatInteger(settings.get('shipping_fee_default'), 0, 'COMMA')} + 'đ'">30.000đ</span>
+                    </div>
+                </div>
+
+                <div class="py-6 flex justify-between items-end">
+                    <span class="text-base font-bold uppercase tracking-wide text-gray-900 dark:text-white">Tổng cộng</span>
+                    <div class="text-right">
+                        <!-- Tính Tổng cộng: Tạm tính + Phí (nếu có) - Giảm giá -->
+                        <span class="text-3xl md:text-4xl font-black text-primary tracking-tight block leading-none mb-1 transition-all duration-300" 
+                              id="totalDisplay"
+                              th:with="shippingFee=${(settings != null and cart.totalAmount >= T(java.lang.Long).parseLong(settings.get('shipping_free_from'))) ? 0 : T(java.lang.Long).parseLong(settings.get('shipping_fee_default'))}"
+                              th:data-shipping="${shippingFee}"
+                              th:data-subtotal="${cart.totalAmount}"
+                              th:text="${#numbers.formatInteger(cart.totalAmount + shippingFee, 0, 'COMMA')} + 'đ'">0đ</span>
+                        <span class="text-[10px] text-gray-400">(Đã bao gồm VAT nếu có)</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="material-btn w-full bg-primary text-white py-4 rounded-xl shadow-material-2 hover:bg-primary-dark flex items-center justify-center gap-2 normal-case text-base transition-all">
+                    Xác nhận Đặt Hàng
+                    <span class="material-symbols-outlined text-[20px]">check_circle</span>
+                </button>
+                
+                <a th:href="@{/cart}" class="block text-center text-[10px] font-bold text-gray-400 hover:text-primary mt-5 uppercase tracking-widest transition-colors flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">arrow_back</span> Quay lại giỏ hàng
+                </a>
+            </div>
+        </div>
+    </form>
+</main>
+
+<th:block layout:fragment="scripts">
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 1. Logic ẩn/hiện Box Ngân hàng
+            // ==========================================
+            const paymentRadios = document.querySelectorAll('.payment-method-radio');
+            const bankDetailsBox = document.getElementById('bank-details');
+
+            function toggleBankDetails() {
+                const checkedRadio = document.querySelector('.payment-method-radio:checked');
+                if (checkedRadio && checkedRadio.value === 'BANK_TRANSFER') {
+                    bankDetailsBox.classList.remove('hidden');
+                } else {
+                    bankDetailsBox.classList.add('hidden');
+                }
+            }
+            toggleBankDetails();
+            paymentRadios.forEach(radio => radio.addEventListener('change', toggleBankDetails));
+
+            // ==========================================
+            // 2. Logic API Hành chính & TỰ ĐỘNG ĐIỀN
+            // ==========================================
+            const provinceSelect = document.getElementById('province');
+            const districtSelect = document.getElementById('district');
+            const wardSelect = document.getElementById('ward');
+            
+            const provinceName = document.getElementById('provinceName');
+            const districtName = document.getElementById('districtName');
+            const wardName = document.getElementById('wardName');
+
+            // Lấy giá trị mã từ Address Database đã được lưu ẩn
+            const savedProvince = document.getElementById('savedProvince')?.value;
+            const savedDistrict = document.getElementById('savedDistrict')?.value;
+            const savedWard = document.getElementById('savedWard')?.value;
+
+            // Gọi API lấy danh sách Tỉnh/Thành
+            fetch('https://provinces.open-api.vn/api/p/')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(province => {
+                        const option = document.createElement('option');
+                        option.value = province.code;
+                        option.text = province.name;
+                        provinceSelect.appendChild(option);
+                    });
+                    
+                    // Tự động chọn Tỉnh/Thành nếu đã lưu trước đó
+                    if (savedProvince) {
+                        provinceSelect.value = savedProvince;
+                        provinceSelect.dispatchEvent(new Event('change'));
+                    }
+                })
+                .catch(error => console.error('Lỗi tải Tỉnh/Thành phố:', error));
+
+            // Khi chọn Tỉnh/Thành -> Load Quận/Huyện
+            provinceSelect.addEventListener('change', function() {
+                const code = this.value;
+                districtSelect.innerHTML = '<option value="">Chọn Quận/Huyện</option>';
+                wardSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+                wardSelect.disabled = true;
+                
+                provinceName.value = this.options[this.selectedIndex]?.text || "";
+
+                if (code) {
+                    districtSelect.disabled = false;
+                    fetch(`https://provinces.open-api.vn/api/p/${code}?depth=2`)
+                        .then(response => response.json())
+                        .then(data => {
+                            data.districts.forEach(district => {
+                                const option = document.createElement('option');
+                                option.value = district.code;
+                                option.text = district.name;
+                                districtSelect.appendChild(option);
+                            });
+
+                            // Tự động chọn Quận/Huyện nếu khớp
+                            if (savedDistrict && code == savedProvince) {
+                                districtSelect.value = savedDistrict;
+                                districtSelect.dispatchEvent(new Event('change'));
+                            }
+                        });
+                } else {
+                    districtSelect.disabled = true;
+                    provinceName.value = "";
+                }
+            });
+
+            // Khi chọn Quận/Huyện -> Load Phường/Xã
+            districtSelect.addEventListener('change', function() {
+                const code = this.value;
+                wardSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+                
+                districtName.value = this.options[this.selectedIndex]?.text || "";
+
+                if (code) {
+                    wardSelect.disabled = false;
+                    fetch(`https://provinces.open-api.vn/api/d/${code}?depth=2`)
+                        .then(response => response.json())
+                        .then(data => {
+                            data.wards.forEach(ward => {
+                                const option = document.createElement('option');
+                                option.value = ward.code;
+                                option.text = ward.name;
+                                wardSelect.appendChild(option);
+                            });
+
+                            // Tự động chọn Phường/Xã
+                            if (savedWard && code == savedDistrict) {
+                                wardSelect.value = savedWard;
+                                wardSelect.dispatchEvent(new Event('change'));
+                            }
+                        });
+                } else {
+                    wardSelect.disabled = true;
+                    districtName.value = "";
+                }
+            });
+
+            wardSelect.addEventListener('change', function() {
+                wardName.value = this.value ? this.options[this.selectedIndex].text : "";
+            });
+
+            // ==========================================
+            // 3. Logic AJAX Kiểm tra & Áp dụng Coupon
+            // ==========================================
+            const applyCouponBtn = document.getElementById('applyCouponBtn');
+            const removeCouponBtn = document.getElementById('removeCouponBtn');
+            const couponInput = document.getElementById('couponInput');
+            const couponMessage = document.getElementById('couponMessage');
+            const appliedCouponCode = document.getElementById('appliedCouponCode');
+            
+            const discountRow = document.getElementById('discountRow');
+            const discountDisplay = document.getElementById('discountDisplay');
+            const discountTag = document.getElementById('discountTag');
+            const totalDisplay = document.getElementById('totalDisplay');
+
+            const subtotal = parseInt(totalDisplay.getAttribute('data-subtotal') || 0);
+            const shippingFee = parseInt(totalDisplay.getAttribute('data-shipping') || 0);
+            const formatMoney = (amount) => new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+
+            applyCouponBtn.addEventListener('click', async () => {
+                const code = couponInput.value.trim().toUpperCase();
+                if (!code) return;
+
+                applyCouponBtn.disabled = true;
+                applyCouponBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px] pt-1">sync</span>';
+
+                try {
+                    const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+                    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+                    
+                    const res = await fetch('/api/coupons/check', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            [csrfHeader]: csrfToken 
+                        },
+                        body: new URLSearchParams({ code: code, orderValue: subtotal })
+                    });
+
+                    const data = await res.json();
+
+                    if (res.ok && data.success) {
+                        const discountAmount = parseInt(data.discountAmount || 0);
+                        appliedCouponCode.value = code;
+                        
+                        discountRow.classList.remove('hidden');
+                        discountDisplay.textContent = '-' + formatMoney(discountAmount);
+                        discountTag.textContent = code;
+                        
+                        const newTotal = subtotal + shippingFee - discountAmount;
+                        totalDisplay.textContent = formatMoney(Math.max(0, newTotal));
+                        
+                        couponMessage.textContent = 'Áp dụng mã thành công!';
+                        couponMessage.className = 'text-[11px] mt-2 text-green-600 font-bold block';
+                        
+                        couponInput.disabled = true;
+                        couponInput.classList.add('bg-green-50', 'text-green-700', 'font-bold', 'border-green-200');
+                        applyCouponBtn.classList.add('hidden');
+                        removeCouponBtn.classList.remove('hidden');
+
+                    } else {
+                        couponMessage.textContent = data.message || 'Mã giảm giá không hợp lệ!';
+                        couponMessage.className = 'text-[11px] mt-2 text-red-500 font-bold block';
+                    }
+                } catch (e) {
+                    couponMessage.textContent = 'Lỗi kết nối, không thể kiểm tra mã!';
+                    couponMessage.className = 'text-[11px] mt-2 text-red-500 font-bold block';
+                } finally {
+                    applyCouponBtn.disabled = false;
+                    applyCouponBtn.textContent = 'Áp dụng';
+                }
+            });
+
+            removeCouponBtn.addEventListener('click', () => {
+                appliedCouponCode.value = '';
+                couponInput.value = '';
+                couponInput.disabled = false;
+                couponInput.classList.remove('bg-green-50', 'text-green-700', 'font-bold', 'border-green-200');
+                
+                couponMessage.classList.add('hidden');
+                discountRow.classList.add('hidden');
+                
+                removeCouponBtn.classList.add('hidden');
+                applyCouponBtn.classList.remove('hidden');
+
+                totalDisplay.textContent = formatMoney(subtotal + shippingFee);
+            });
+
+            // ==========================================
+            // 4. Hiệu ứng khi Submit form Đặt Hàng
+            // ==========================================
+            const form = document.getElementById('checkout-form');
+            form.addEventListener('submit', (e) => {
+                const btn = form.querySelector('button[type="submit"]');
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Đang xử lý...';
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+                btn.disabled = true;
+            });
+        });
+    </script>
+</th:block>
+
+</body>
+</html>

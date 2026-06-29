@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title='Quản lý Kho hàng'">
+<head>
+    <title>Danh sách Kho hàng</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark">
+
+    <input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+                Kho hàng & Tồn kho
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Quản lý các cơ sở lưu trữ hàng hóa và phân bổ tồn kho.
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a th:href="@{/admin/warehouses/create}"
+               class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">add_business</span>
+                Thêm Kho mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="admin-card p-3 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-surface-dark">
+        <form th:action="@{/admin/warehouses}" method="get" class="flex-1 flex flex-col sm:flex-row gap-3">
+            <div class="relative w-full sm:max-w-md flex group">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] group-focus-within:text-primary transition-colors">search</span>
+                <input type="text" name="keyword" th:value="${param.keyword}"
+                       placeholder="Tìm tên kho, mã kho, địa chỉ..."
+                       class="w-full bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 text-gray-900 dark:text-white text-sm rounded-l-xl pl-11 pr-4 py-2.5 focus:ring-4 focus:ring-primary/10 outline-none transition-all"/>
+                <button type="submit" class="bg-gray-100 dark:bg-white/5 border-l border-border-light dark:border-border-dark text-gray-700 dark:text-gray-300 px-6 py-2.5 rounded-r-xl text-sm font-bold hover:bg-gray-200 dark:hover:bg-white/10 transition-colors">
+                    Tìm
+                </button>
+            </div>
+            
+            <div class="relative w-full sm:w-52">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">filter_list</span>
+                <select name="status" onchange="this.form.submit()"
+                        class="w-full bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 text-gray-900 dark:text-white text-sm font-bold rounded-xl pl-11 pr-8 py-2.5 appearance-none outline-none focus:ring-4 focus:ring-primary/10 transition-all cursor-pointer">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="1" th:selected="${param.status != null and param.status[0] == '1'}">Đang hoạt động</option>
+                    <option value="0" th:selected="${param.status != null and param.status[0] == '0'}">Ngừng nhận hàng</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <div class="admin-card overflow-hidden shadow-sm border border-border-light dark:border-border-dark">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                    <tr class="bg-gray-50/80 dark:bg-[#121212] border-b border-border-light dark:border-border-dark text-[11px] uppercase tracking-widest text-gray-500 font-bold">
+                        <th class="px-6 py-4 w-16 text-center">ID</th>
+                        <th class="px-6 py-4">Cơ sở / Kho hàng</th>
+                        <th class="px-6 py-4">Địa chỉ</th>
+                        <th class="px-6 py-4 text-center">Chứa hàng</th>
+                        <th class="px-6 py-4 text-center">Trạng thái</th>
+                        <th class="px-6 py-4 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm divide-y divide-gray-100 dark:divide-border-dark bg-white dark:bg-surface-dark">
+
+                    <!-- Empty State -->
+                    <tr th:if="${warehouses == null or warehouses.isEmpty()}">
+                        <td colspan="6" class="py-16 px-4 text-center">
+                            <div class="size-20 mx-auto bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center mb-4 border border-gray-100 dark:border-border-dark">
+                                <span class="material-symbols-outlined text-4xl text-gray-400">warehouse</span>
+                            </div>
+                            <p class="text-base font-bold text-gray-900 dark:text-white mb-1"
+                               th:text="${param.keyword != null ? 'Không tìm thấy kết quả nào' : 'Chưa có Kho hàng nào'}">
+                                Chưa có dữ liệu
+                            </p>
+                            <p class="text-sm text-gray-500" th:if="${param.keyword == null}">Thiết lập kho hàng để bắt đầu quản lý tồn kho.</p>
+                            <a th:if="${param.keyword != null}" th:href="@{/admin/warehouses}" class="text-primary font-bold hover:underline text-sm mt-3 inline-block bg-primary/10 px-4 py-2 rounded-lg">Hủy bộ lọc tìm kiếm</a>
+                        </td>
+                    </tr>
+
+                    <!-- Data Rows -->
+                    <tr th:each="wh : ${warehouses}" th:if="${warehouses != null}"
+                        class="hover:bg-blue-50/50 dark:hover:bg-white/5 transition-colors group">
+                        
+                        <td class="px-6 py-4 text-center text-gray-500 font-bold text-xs" th:text="${wh.id}">1</td>
+                        
+                        <td class="px-6 py-4">
+                            <div class="flex items-start gap-3">
+                                <div class="size-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-500/20">
+                                    <span class="material-symbols-outlined">store</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <a th:href="@{/admin/warehouses/edit/{id}(id=${wh.id})}" class="text-sm font-bold text-gray-900 dark:text-white hover:text-primary transition-colors block truncate" th:text="${wh.name}">Tên Kho</a>
+                                    
+                                    <!-- HIỂN THỊ MÃ KHO (CODE) Ở ĐÂY -->
+                                    <p class="text-[10px] font-mono text-gray-500 mt-1 flex items-center gap-1.5 uppercase font-bold tracking-wider">
+                                        <span class="bg-gray-100 dark:bg-white/10 px-1.5 py-0.5 rounded text-gray-600 dark:text-gray-300" th:text="${wh.code != null ? wh.code : 'N/A'}">WH-CODE</span>
+                                        <span th:if="${wh.phone != null and wh.phone != ''}" class="flex items-center gap-0.5"><span class="material-symbols-outlined text-[12px]">call</span> <span th:text="${wh.phone}">SĐT</span></span>
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 max-w-xs" th:text="${wh.address != null and wh.address != '' ? wh.address : 'Chưa cập nhật địa chỉ'}">Địa chỉ</p>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                            <span class="font-black text-gray-900 dark:text-white text-base" th:text="${wh.totalProducts}">0</span>
+                            <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold mt-0.5">Mã SP</p>
+                        </td>
+
+                        <td class="px-6 py-4 text-center">
+                            <button type="button" th:onclick="'toggleWarehouseStatus(' + ${wh.id} + ', this)'"
+                                    th:class="${wh.isActive} ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60 hover:bg-emerald-100 transition-colors cursor-pointer shadow-sm' : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200/60 hover:bg-slate-100 transition-colors cursor-pointer shadow-sm'">
+                                <span class="material-symbols-outlined text-[16px]" th:text="${wh.isActive} ? 'visibility' : 'visibility_off'">visibility</span>
+                                <span class="status-text" th:text="${wh.isActive} ? 'Hoạt động' : 'Tạm ngưng'">Hoạt động</span>
+                            </button>
+                        </td>
+
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <a th:href="@{/admin/warehouses/edit/{id}(id=${wh.id})}" 
+                                   class="p-2 text-blue-600 hover:text-white bg-blue-50 hover:bg-blue-600 rounded-lg transition-colors tooltip shadow-sm"
+                                   title="Chỉnh sửa">
+                                    <span class="material-symbols-outlined text-[18px] block">edit</span>
+                                </a>
+                                <form th:action="@{/admin/warehouses/delete/{id}(id=${wh.id})}" method="post" 
+                                      onsubmit="return confirm('Xóa kho hàng có thể ảnh hưởng đến tồn kho. Bạn có chắc chắn xóa?');" class="inline-block">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+                                    <button type="submit" 
+                                            class="p-2 text-red-600 hover:text-white bg-red-50 hover:bg-red-600 rounded-lg transition-colors tooltip shadow-sm"
+                                            title="Xóa">
+                                        <span class="material-symbols-outlined text-[18px] block">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div th:if="${warehousePage != null and warehousePage.totalPages > 1}" class="px-6 py-4 border-t border-border-light dark:border-border-dark flex items-center justify-between bg-gray-50/50 dark:bg-transparent">
+            <p class="text-sm text-gray-500 font-medium">
+                Đang hiển thị <span class="font-black text-gray-900 dark:text-white" th:text="${warehousePage.numberOfElements}">10</span> 
+                trên tổng số <span class="font-black text-gray-900 dark:text-white" th:text="${warehousePage.totalElements}">50</span> kho
+            </p>
+            <div class="flex items-center gap-2">
+                <a th:if="${warehousePage.hasPrevious()}" 
+                   th:href="@{/admin/warehouses(page=${warehousePage.number - 1}, keyword=${param.keyword}, status=${param.status})}"
+                   class="size-9 flex items-center justify-center rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                </a>
+                <span class="px-4 py-1.5 text-sm font-black text-gray-900 dark:text-white bg-gray-200/50 dark:bg-white/10 rounded-lg" 
+                      th:text="${warehousePage.number + 1} + ' / ' + ${warehousePage.totalPages}">1 / 5</span>
+                <a th:if="${warehousePage.hasNext()}" 
+                   th:href="@{/admin/warehouses(page=${warehousePage.number + 1}, keyword=${param.keyword}, status=${param.status})}"
+                   class="size-9 flex items-center justify-center rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <th:block layout:fragment="scripts">
+        <script>
+            async function toggleWarehouseStatus(whId, btnElement) {
+                const csrfTokenInput = document.getElementById('csrfToken');
+                const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
+                const csrfHeader = 'X-CSRF-TOKEN'; 
+
+                try {
+                    const iconSpan = btnElement.querySelector('.material-symbols-outlined');
+                    const textSpan = btnElement.querySelector('.status-text');
+                    const oldIcon = iconSpan.innerText;
+                    
+                    iconSpan.innerText = 'sync';
+                    iconSpan.classList.add('animate-spin');
+
+                    const response = await fetch(`/admin/warehouses/toggle-status/${whId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken
+                        }
+                    });
+
+                    iconSpan.classList.remove('animate-spin');
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.isActive) {
+                            btnElement.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60 hover:bg-emerald-100 transition-colors cursor-pointer shadow-sm';
+                            iconSpan.innerText = 'visibility';
+                            textSpan.innerText = 'Hoạt động';
+                        } else {
+                            btnElement.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200/60 hover:bg-slate-100 transition-colors cursor-pointer shadow-sm';
+                            iconSpan.innerText = 'visibility_off';
+                            textSpan.innerText = 'Tạm ngưng';
+                        }
+                    } else {
+                        iconSpan.innerText = oldIcon; 
+                        alert('Không thể thay đổi trạng thái lúc này!');
+                    }
+                } catch (error) {
+                    console.error("Lỗi AJAX:", error);
+                    alert('Lỗi kết nối tới máy chủ!');
+                }
+            }
+        </script>
+    </th:block>
+</main>
+
+</body>
+</html>

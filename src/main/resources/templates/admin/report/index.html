@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title='Báo cáo doanh thu'">
+<head>
+    <title>Báo cáo Thống kê</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8 relative">
+
+    <!-- Page Header & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+                Báo cáo doanh thu
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Phân tích biểu đồ và các chỉ số kinh doanh trong năm <span th:text="${currentYear}"></span>.
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a th:href="@{/admin/reports/export(year=${currentYear})}" class="bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 text-gray-700 dark:text-gray-300 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+			    <span class="material-symbols-outlined text-[18px]">file_download</span>
+			    Xuất báo cáo (.csv)
+			</a>
+        </div>
+    </div>
+
+    <!-- Grid Tổng kết 3 chỉ số -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="admin-card p-6 border-l-4 border-primary shadow-sm bg-white dark:bg-surface-dark">
+            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Tổng doanh thu năm <span th:text="${currentYear}"></span></p>
+            <h3 class="text-3xl font-black text-primary" th:text="${#numbers.formatInteger(totalYearlyRevenue, 0, 'COMMA')} + ' ₫'">0 ₫</h3>
+        </div>
+        <div class="admin-card p-6 shadow-sm bg-white dark:bg-surface-dark">
+            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Tháng cao điểm nhất</p>
+            <h3 class="text-2xl font-black text-gray-900 dark:text-white" th:text="'Tháng ' + ${bestMonth}">Tháng 1</h3>
+            <p class="text-[11px] text-gray-400 mt-1">Dựa trên dữ liệu thực tế đã lưu</p>
+        </div>
+        <div class="admin-card p-6 shadow-sm bg-white dark:bg-surface-dark">
+            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Trạng thái tăng trưởng</p>
+            <div class="flex items-center gap-2">
+                <h3 class="text-2xl font-black" 
+                    th:classappend="${growthRate >= 0} ? 'text-emerald-600' : 'text-red-600'" 
+                    th:text="${growthRate > 0 ? '+' + growthRate : growthRate} + '%'">0%</h3>
+                <span class="material-symbols-outlined" 
+                      th:classappend="${growthRate >= 0} ? 'text-emerald-500' : 'text-red-500'" 
+                      th:text="${growthRate >= 0} ? 'trending_up' : 'trending_down'">trending_up</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">So với cùng kỳ năm trước đó</p>
+        </div>
+    </div>
+
+    <!-- Biểu đồ chi tiết 12 tháng -->
+    <div class="admin-card p-6 bg-white dark:bg-surface-dark shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h3 class="font-bold text-lg uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">ssid_chart</span>
+                Biểu đồ lợi nhuận <span th:text="${currentYear}"></span>
+            </h3>
+            <!-- Bộ lọc chọn Năm có submit form -->
+            <form th:action="@{/admin/reports}" method="get" class="m-0">
+                <select name="year" onchange="this.form.submit()" class="rounded-lg bg-gray-50 dark:bg-[#0f1115] border border-border-light dark:border-border-dark focus:border-primary text-sm p-2 outline-none cursor-pointer">
+                    <!-- Tự động sinh danh sách năm từ năm nay lùi về 4 năm trước -->
+                    <option th:each="y : ${#numbers.sequence(#dates.year(#dates.createNow()), #dates.year(#dates.createNow()) - 4)}" 
+                            th:value="${y}" 
+                            th:text="'Năm ' + ${y}" 
+                            th:selected="${y == currentYear}">
+                    </option>
+                </select>
+            </form>
+        </div>
+        
+        <!-- Khung chứa Chart.js -->
+        <div class="relative w-full h-[400px]">
+            <canvas id="yearlyRevenueChart"></canvas>
+        </div>
+    </div>
+
+    <th:block layout:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script th:inline="javascript">
+            document.addEventListener("DOMContentLoaded", function() {
+                /*<![CDATA[*/
+                const rawData = /*[[${reportMonthData}]]*/ [0,0,0,0,0,0,0,0,0,0,0,0];
+                const rawLabels = /*[[${reportMonthLabels}]]*/ ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
+                /*]]>*/
+
+                const ctx = document.getElementById('yearlyRevenueChart').getContext('2d');
+                
+                // Cấu hình màu sắc giao diện Sáng/Tối
+                const isDark = document.documentElement.classList.contains('dark') || localStorage.getItem('adminTheme') === 'dark';
+                const gridColor = isDark ? '#272a33' : '#f3f4f6';
+                const textColor = isDark ? '#9ca3af' : '#6b7280';
+
+                // Tạo gradient đẹp mắt cho Line Chart
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(211, 47, 47, 0.4)'); // Đỏ nhạt ở trên
+                gradient.addColorStop(1, 'rgba(211, 47, 47, 0.0)'); // Trong suốt ở dưới
+
+                new Chart(ctx, {
+                    type: 'line', 
+                    data: {
+                        labels: rawLabels,
+                        datasets: [{
+                            label: 'Doanh thu (VNĐ)',
+                            data: rawData,
+                            borderColor: '#d32f2f', // Màu đường vẽ (Primary)
+                            backgroundColor: gradient, // Màu fill bên dưới
+                            borderWidth: 3,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#d32f2f',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true, 
+                            tension: 0.3 
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: isDark ? '#1f2937' : '#111827',
+                                padding: 12,
+                                titleFont: { size: 14, family: 'Roboto' },
+                                bodyFont: { size: 14, family: 'Roboto', weight: 'bold' },
+                                callbacks: {
+                                    label: function(context) {
+                                        let value = context.raw || 0;
+                                        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: gridColor, drawBorder: false },
+                                ticks: { 
+                                    color: textColor,
+                                    font: { family: 'Roboto', size: 11 },
+                                    callback: function(value) {
+                                        if(value >= 1000000000) return (value / 1000000000) + ' Tỷ';
+                                        if(value >= 1000000) return (value / 1000000) + ' Tr';
+                                        if(value >= 1000) return (value / 1000) + 'k';
+                                        return value;
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { 
+                                    color: textColor,
+                                    font: { family: 'Roboto', size: 12, weight: 'bold' }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    </th:block>
+</main>
+
+</body>
+</html>

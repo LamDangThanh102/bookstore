@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title=${userDTO.id != null ? 'Cập nhật Tài khoản' : 'Thêm Tài khoản mới'}">
+<head>
+    <title>Thêm/Sửa Tài khoản</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8 relative">
+
+    <form id="user-form"
+          th:action="@{/admin/users/save}" 
+          th:object="${userDTO}" 
+          method="post">
+          
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <input type="hidden" th:field="*{id}"/>
+
+        <!-- Page Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/users}" class="size-10 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl flex items-center justify-center text-gray-500 transition-colors shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                </a>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight"
+                        th:text="${userDTO.id != null ? 'Cập nhật Tài khoản' : 'Thêm Tài khoản mới'}">
+                        Thêm Tài khoản
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">
+                        Thiết lập thông tin và phân quyền người dùng.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="hidden sm:flex items-center gap-3">
+                <a th:href="@{/admin/users}"
+                   class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 transition-colors shadow-sm">
+                    Hủy bỏ
+                </a>
+                <button type="submit"
+                        class="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    Lưu tài khoản
+                </button>
+            </div>
+        </div>
+
+        <!-- Báo lỗi Validation -->
+        <div th:if="${#fields.hasAnyErrors()}" class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 shadow-sm">
+            <p class="text-sm font-bold text-red-600 dark:text-red-400 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">error</span>
+                Vui lòng kiểm tra lại các thông tin sau:
+            </p>
+            <ul class="list-disc list-inside text-xs font-medium text-red-500 dark:text-red-400 ml-6 space-y-1">
+                <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Lỗi</li>
+            </ul>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+            
+            <!-- CỘT TRÁI: Thông tin cơ bản -->
+            <div class="lg:col-span-2 space-y-5 sm:space-y-6">
+                <div class="admin-card p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex items-center gap-2 mb-2 sm:mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                        <span class="material-symbols-outlined text-primary text-[20px]">person</span>
+                        <h3 class="text-base font-bold text-gray-900 dark:text-white">Thông tin cá nhân</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        <!-- Tên -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                Họ và Tên <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" th:field="*{name}" required
+                                   placeholder="VD: Nguyễn Văn A"
+                                   class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 transition-all"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''"/>
+                            <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-xs font-medium text-red-500 mt-1"></p>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="flex flex-col gap-1.5">
+                            <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                Địa chỉ Email <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email" th:field="*{email}" required
+                                   placeholder="email@domain.com"
+                                   class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 transition-all"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''"/>
+                            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-xs font-medium text-red-500 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="flex flex-col gap-1.5 pt-2 border-t border-border-light dark:border-border-dark">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Mật khẩu <span th:if="${userDTO.id == null}" class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">lock</span>
+                            <input type="password" th:field="*{password}"
+                                   th:placeholder="${userDTO.id != null ? 'Để trống nếu không muốn đổi mật khẩu' : 'Nhập mật khẩu cho tài khoản này'}"
+                                   class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm pl-10 pr-3 py-3 transition-all"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''"/>
+                        </div>
+                        <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-xs font-medium text-red-500 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: Cấu hình hệ thống -->
+            <div class="space-y-5 sm:space-y-6">
+                
+                <div class="admin-card p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex items-center gap-2 mb-2 sm:mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                        <span class="material-symbols-outlined text-primary text-[20px]">admin_panel_settings</span>
+                        <h3 class="text-base font-bold text-gray-900 dark:text-white">Phân quyền</h3>
+                    </div>
+
+                    <!-- Quyền (Role) -->
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Vai trò</label>
+                        <select th:field="*{role}" class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 appearance-none cursor-pointer font-bold transition-all">
+                            <option value="CUSTOMER">Khách hàng (Customer)</option>
+                            <option value="ADMIN">Quản trị viên (Admin)</option>
+                        </select>
+                        <p class="text-[11px] text-gray-500 mt-1">Admin có quyền truy cập vào khu vực quản trị trang web.</p>
+                    </div>
+
+                    <!-- Trạng thái -->
+                    <div class="flex items-center justify-between pt-4 border-t border-border-light dark:border-border-dark">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Hoạt động (Active)</p>
+                            <p class="text-[11px] text-gray-500">Cho phép người dùng đăng nhập</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" th:field="*{isActive}" class="sr-only peer"/>
+                            <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- STICKY BOTTOM BAR (Mobile) -->
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 p-4 bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark z-40 flex gap-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+            <a th:href="@{/admin/users}" class="flex-1 flex items-center justify-center text-center py-3 rounded-xl bg-gray-100 dark:bg-white/5 font-bold text-gray-700 dark:text-gray-300 border border-border-light dark:border-border-dark">Hủy</a>
+            <button type="submit" class="flex-[2] text-center py-3 rounded-xl bg-primary font-bold text-white shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">save</span> Lưu
+            </button>
+        </div>
+
+    </form>
+
+</main>
+
+</body>
+</html>

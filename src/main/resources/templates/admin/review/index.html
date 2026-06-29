@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title='Quản lý Đánh giá'">
+<head>
+    <title>Quản lý Đánh giá</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark">
+
+    <input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+
+    <!-- Page Header & Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div>
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+                Kiểm duyệt đánh giá
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">
+                Xem xét và duyệt bình luận, đánh giá của khách hàng về sản phẩm.
+            </p>
+        </div>
+        <!-- NÚT CẤU HÌNH TỪ CẤM -->
+        <div class="flex items-center gap-3">
+            <button onclick="openBadWordModal()" class="bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-red-50 dark:hover:bg-red-500/10 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-500 px-4 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">gpp_bad</span>
+                Cấu hình từ cấm
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="admin-card p-3 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-surface-dark">
+        <form th:action="@{/admin/reviews}" method="get" class="flex-1 flex flex-col sm:flex-row gap-3">
+            <div class="relative w-full sm:max-w-md flex group">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px] group-focus-within:text-primary transition-colors">search</span>
+                <input type="text" name="keyword" th:value="${param.keyword}"
+                       placeholder="Tìm theo sản phẩm, nội dung..."
+                       class="w-full bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 text-gray-900 dark:text-white text-sm rounded-l-xl pl-11 pr-4 py-2.5 focus:ring-4 focus:ring-primary/10 outline-none transition-all"/>
+                <button type="submit" class="bg-gray-100 dark:bg-white/5 border-l border-border-light dark:border-border-dark text-gray-700 dark:text-gray-300 px-6 py-2.5 rounded-r-xl text-sm font-bold hover:bg-gray-200 dark:hover:bg-white/10 transition-colors">
+                    Tìm
+                </button>
+            </div>
+            
+            <!-- Lọc Số sao -->
+            <div class="relative w-full sm:w-44">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">star_half</span>
+                <select name="rating" onchange="this.form.submit()"
+                        class="w-full bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 text-gray-900 dark:text-white text-sm font-bold rounded-xl pl-11 pr-8 py-2.5 appearance-none outline-none focus:ring-4 focus:ring-primary/10 transition-all cursor-pointer">
+                    <option value="">Tất cả số sao</option>
+                    <option value="5" th:selected="${param.rating != null and param.rating[0] == '5'}">5 Sao (Rất tốt)</option>
+                    <option value="4" th:selected="${param.rating != null and param.rating[0] == '4'}">4 Sao (Tốt)</option>
+                    <option value="3" th:selected="${param.rating != null and param.rating[0] == '3'}">3 Sao (Khá)</option>
+                    <option value="2" th:selected="${param.rating != null and param.rating[0] == '2'}">2 Sao (Tệ)</option>
+                    <option value="1" th:selected="${param.rating != null and param.rating[0] == '1'}">1 Sao (Rất tệ)</option>
+                </select>
+            </div>
+
+            <!-- Lọc Trạng thái -->
+            <div class="relative w-full sm:w-48">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">filter_list</span>
+                <select name="status" onchange="this.form.submit()"
+                        class="w-full bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 text-gray-900 dark:text-white text-sm font-bold rounded-xl pl-11 pr-8 py-2.5 appearance-none outline-none focus:ring-4 focus:ring-primary/10 transition-all cursor-pointer">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="0" th:selected="${param.status != null and param.status[0] == '0'}">⏳ Chờ duyệt mới</option>
+                    <option value="1" th:selected="${param.status != null and param.status[0] == '1'}">✅ Đã hiển thị</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table -->
+    <div class="admin-card overflow-hidden shadow-sm border border-border-light dark:border-border-dark">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[900px]">
+                <thead>
+                    <tr class="bg-gray-50/80 dark:bg-[#121212] border-b border-border-light dark:border-border-dark text-[11px] uppercase tracking-widest text-gray-500 font-bold">
+                        <th class="px-6 py-4 w-12 text-center">ID</th>
+                        <th class="px-6 py-4 w-64">Sản phẩm</th>
+                        <th class="px-6 py-4 min-w-[200px]">Nội dung đánh giá</th>
+                        <th class="px-6 py-4 w-32">Ngày tạo</th>
+                        <th class="px-6 py-4 text-center w-36">Kiểm duyệt</th>
+                        <th class="px-6 py-4 text-right w-16">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm divide-y divide-gray-100 dark:divide-border-dark bg-white dark:bg-surface-dark">
+
+                    <!-- Empty State -->
+                    <tr th:if="${reviews == null or reviews.isEmpty()}">
+                        <td colspan="6" class="py-16 px-4 text-center">
+                            <div class="size-20 mx-auto bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center mb-4 border border-gray-100 dark:border-border-dark">
+                                <span class="material-symbols-outlined text-4xl text-gray-400">speaker_notes_off</span>
+                            </div>
+                            <p class="text-base font-bold text-gray-900 dark:text-white mb-1"
+                               th:text="${param.keyword != null ? 'Không tìm thấy đánh giá nào' : 'Chưa có đánh giá nào'}">
+                                Chưa có dữ liệu
+                            </p>
+                            <a th:if="${param.keyword != null or param.rating != null}" th:href="@{/admin/reviews}" class="text-primary font-bold hover:underline text-sm mt-3 inline-block bg-primary/10 px-4 py-2 rounded-lg">Hủy bộ lọc tìm kiếm</a>
+                        </td>
+                    </tr>
+
+                    <!-- Data Rows -->
+                    <tr th:each="review : ${reviews}" th:if="${reviews != null}"
+                        class="hover:bg-blue-50/50 dark:hover:bg-white/5 transition-colors group">
+                        
+                        <td class="px-6 py-4 text-center text-gray-500 font-bold text-xs" th:text="${review.id}">1</td>
+                        
+                        <!-- Cột Sản phẩm -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="size-11 rounded-lg border border-gray-200 dark:border-border-dark bg-white dark:bg-[#0f1115] flex items-center justify-center p-0.5 shrink-0 overflow-hidden">
+                                    <img th:if="${review.productImage != null}" th:src="${review.productImage}" class="w-full h-full object-cover" alt="Thumb"/>
+                                    <span th:unless="${review.productImage != null}" class="material-symbols-outlined text-gray-300">image</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <a th:href="@{/admin/products/edit/{id}(id=${review.productId})}" class="text-sm font-bold text-gray-900 dark:text-white hover:text-primary transition-colors block truncate line-clamp-2" th:text="${review.productName}">Tên Sản Phẩm</a>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Cột Nội dung Đánh giá -->
+                        <td class="px-6 py-4">
+                            <!-- Hiển thị sao -->
+                            <div class="flex items-center mb-1 text-amber-400 text-[14px]">
+                                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" th:each="i : ${#numbers.sequence(1, review.rating)}">star</span>
+                                <span class="material-symbols-outlined text-gray-300 dark:text-gray-700" th:if="${review.rating < 5}" th:each="i : ${#numbers.sequence(1, 5 - review.rating)}">star</span>
+                            </div>
+                            
+                            <p class="text-sm font-medium text-gray-900 dark:text-gray-100" th:text="${review.comment}">Nội dung rất hay và chất lượng...</p>
+                            
+                            <div class="flex items-center gap-1 mt-2 text-xs text-gray-500">
+                                <span class="material-symbols-outlined text-[14px]">person</span> 
+                                <span th:text="${review.userName}">Tên KH</span>
+                                <span th:if="${review.orderId != null}" class="ml-2 px-1.5 py-0.5 text-[9px] font-black uppercase bg-emerald-50 text-emerald-600 border border-emerald-200 rounded tracking-widest flex items-center gap-0.5"><span class="material-symbols-outlined text-[10px]">verified</span> Đã mua</span>
+                            </div>
+                        </td>
+
+                        <!-- Cột Ngày tạo -->
+                        <td class="px-6 py-4 text-gray-600 dark:text-gray-400">
+                            <span class="font-bold block" th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy')}">14/03/2026</span>
+                            <span class="text-xs" th:text="${#temporals.format(review.createdAt, 'HH:mm')}">10:30</span>
+                        </td>
+
+                        <!-- Nút Duyệt (AJAX) -->
+                        <td class="px-6 py-4 text-center">
+                            <button type="button" th:onclick="'toggleApproval(' + ${review.id} + ', this)'"
+                                    th:class="${review.isApproved} ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60 hover:bg-emerald-100 transition-colors cursor-pointer shadow-sm w-full justify-center' : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200/60 hover:bg-amber-100 transition-colors cursor-pointer shadow-sm w-full justify-center'">
+                                <span class="material-symbols-outlined text-[16px]" th:text="${review.isApproved} ? 'check_circle' : 'pending'">check_circle</span>
+                                <span class="status-text" th:text="${review.isApproved} ? 'Đã hiển thị' : 'Chờ duyệt'">Đã hiển thị</span>
+                            </button>
+                        </td>
+
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                                <form th:action="@{/admin/reviews/delete/{id}(id=${review.id})}" method="post" 
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa đánh giá này?');" class="inline-block">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+                                    <button type="submit" 
+                                            class="p-2 text-red-600 hover:text-white bg-red-50 hover:bg-red-600 rounded-lg transition-colors tooltip shadow-sm"
+                                            title="Xóa đánh giá vi phạm">
+                                        <span class="material-symbols-outlined text-[18px] block">delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <div th:if="${reviewPage != null and reviewPage.totalPages > 1}" class="px-6 py-4 border-t border-border-light dark:border-border-dark flex items-center justify-between bg-gray-50/50 dark:bg-transparent">
+            <p class="text-sm text-gray-500 font-medium">
+                Đang hiển thị <span class="font-black text-gray-900 dark:text-white" th:text="${reviewPage.numberOfElements}">10</span> 
+                trên tổng số <span class="font-black text-gray-900 dark:text-white" th:text="${reviewPage.totalElements}">50</span> đánh giá
+            </p>
+            <div class="flex items-center gap-2">
+                <a th:if="${reviewPage.hasPrevious()}" 
+                   th:href="@{/admin/reviews(page=${reviewPage.number - 1}, keyword=${param.keyword}, rating=${param.rating}, status=${param.status})}"
+                   class="size-9 flex items-center justify-center rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                </a>
+                
+                <span class="px-4 py-1.5 text-sm font-black text-gray-900 dark:text-white bg-gray-200/50 dark:bg-white/10 rounded-lg" 
+                      th:text="${reviewPage.number + 1} + ' / ' + ${reviewPage.totalPages}">1 / 5</span>
+                
+                <a th:if="${reviewPage.hasNext()}" 
+                   th:href="@{/admin/reviews(page=${reviewPage.number + 1}, keyword=${param.keyword}, rating=${param.rating}, status=${param.status})}"
+                   class="size-9 flex items-center justify-center rounded-lg bg-white dark:bg-surface-dark border border-gray-200 dark:border-border-dark text-gray-600 hover:bg-primary hover:text-white hover:border-primary transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CẤU HÌNH TỪ CẤM -->
+    <!-- ========================================== -->
+    <div id="badWordModal" class="fixed inset-0 z-[100] hidden items-center justify-center">
+        <!-- Overlay -->
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="closeBadWordModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="bg-surface-light dark:bg-surface-dark w-full max-w-lg rounded-2xl shadow-2xl z-10 p-6 transform scale-95 opacity-0 transition-all duration-200" id="badWordContent">
+            
+            <div class="flex items-center justify-between mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                <h3 class="font-black text-lg text-gray-900 dark:text-white uppercase tracking-tight flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">gpp_bad</span> Bộ lọc từ ngữ
+                </h3>
+                <button type="button" onclick="closeBadWordModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 p-3 rounded-xl text-sm text-red-800 dark:text-red-400">
+                    <span class="font-bold flex items-center gap-1 mb-1"><span class="material-symbols-outlined text-[16px]">info</span> Cơ chế tự động:</span>
+                    Hệ thống sẽ quét các đánh giá mới. Nếu phát hiện chứa từ khóa trong danh sách này, đánh giá sẽ bị đưa vào trạng thái <strong class="text-amber-600">Chờ duyệt</strong> thay vì hiển thị ngay.
+                </div>
+                
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Danh sách từ cấm (Cách nhau bằng dấu phẩy)</label>
+                    <!-- THÊM th:text="${badWords}" ĐỂ KÉO DATA TỪ DB LÊN -->
+                    <textarea id="badWordsList" rows="5" th:text="${badWords}"
+                              class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-border-light dark:border-border-dark focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 transition-all resize-none" 
+                              placeholder="vd: dm, vcl, lừa đảo, chó đẻ..."></textarea>
+                </div>
+                
+                <div class="flex justify-end gap-3 mt-2 pt-4 border-t border-border-light dark:border-border-dark">
+                    <button type="button" onclick="closeBadWordModal()" class="px-5 py-2.5 rounded-xl bg-gray-100 dark:bg-white/5 font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 transition-colors text-sm shadow-sm">Hủy bỏ</button>
+                    <button type="button" onclick="saveBadWords()" id="saveBadWordsBtn" class="px-5 py-2.5 rounded-xl bg-primary text-white font-bold shadow-md shadow-primary/30 hover:bg-primary-dark transition-all flex items-center gap-2 text-sm">
+                        <span class="material-symbols-outlined text-[18px]">save</span> Lưu cấu hình
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block layout:fragment="scripts">
+        <script>
+            // 1. AJAX DUYỆT ĐÁNH GIÁ
+            async function toggleApproval(reviewId, btnElement) {
+                const csrfTokenInput = document.getElementById('csrfToken');
+                const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
+                const csrfHeader = 'X-CSRF-TOKEN'; 
+
+                try {
+                    const iconSpan = btnElement.querySelector('.material-symbols-outlined');
+                    const textSpan = btnElement.querySelector('.status-text');
+                    const oldIcon = iconSpan.innerText;
+                    
+                    iconSpan.innerText = 'sync';
+                    iconSpan.classList.add('animate-spin');
+
+                    const response = await fetch(`/admin/reviews/toggle-status/${reviewId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            [csrfHeader]: csrfToken
+                        }
+                    });
+
+                    iconSpan.classList.remove('animate-spin');
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.isApproved) {
+                            btnElement.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-200/60 hover:bg-emerald-100 transition-colors cursor-pointer shadow-sm w-full justify-center';
+                            iconSpan.innerText = 'check_circle';
+                            textSpan.innerText = 'Đã hiển thị';
+                        } else {
+                            btnElement.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200/60 hover:bg-amber-100 transition-colors cursor-pointer shadow-sm w-full justify-center';
+                            iconSpan.innerText = 'pending';
+                            textSpan.innerText = 'Chờ duyệt';
+                        }
+                    } else {
+                        iconSpan.innerText = oldIcon; 
+                        alert('Không thể thay đổi trạng thái đánh giá lúc này!');
+                    }
+                } catch (error) {
+                    console.error("Lỗi AJAX:", error);
+                    alert('Lỗi kết nối tới máy chủ!');
+                }
+            }
+
+            // 2. LOGIC MODAL TỪ CẤM (ĐÃ CHUYỂN QUA LƯU DATABASE)
+            function openBadWordModal() {
+                const modal = document.getElementById('badWordModal');
+                const content = document.getElementById('badWordContent');
+                
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+
+            function closeBadWordModal() {
+                const modal = document.getElementById('badWordModal');
+                const content = document.getElementById('badWordContent');
+                
+                content.classList.remove('scale-100', 'opacity-100');
+                content.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+
+            async function saveBadWords() {
+                const words = document.getElementById('badWordsList').value;
+                const btn = document.getElementById('saveBadWordsBtn');
+                const csrfToken = document.getElementById('csrfToken')?.value || '';
+                
+                btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Đang lưu...';
+                btn.disabled = true;
+
+                try {
+                    // GỌI FETCH ĐỂ LƯU XUỐNG DATABASE SPRING BOOT
+                    const response = await fetch('/admin/reviews/settings/bad-words', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+                        body: JSON.stringify({ words: words })
+                    });
+
+                    if (response.ok) {
+                        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">check</span> Đã lưu';
+                        setTimeout(() => {
+                            closeBadWordModal();
+                            btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span> Lưu cấu hình';
+                            btn.disabled = false;
+                        }, 500);
+                    } else {
+                        alert("Có lỗi xảy ra khi lưu vào Database!");
+                        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span> Lưu cấu hình';
+                        btn.disabled = false;
+                    }
+                } catch (error) {
+                    console.error(error);
+                    alert("Lỗi kết nối tới máy chủ!");
+                    btn.disabled = false;
+                }
+            }
+        </script>
+    </th:block>
+</main>
+
+</body>
+</html>

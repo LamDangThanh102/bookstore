@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="bg-white shadow-sm sticky top-0 z-50">
+    
+    <!-- Top bar -->
+    <div class="bg-primary text-white text-xs py-1.5 hidden md:block">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">call</span> Hotline: 1900 1234</span>
+                <span class="flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">local_shipping</span> Miễn phí vận chuyển toàn quốc đơn từ 300k</span>
+            </div>
+            <div class="flex items-center gap-4 font-bold">
+                <a href="#" class="hover:text-primary-light transition-colors">Kiểm tra đơn hàng</a>
+                <a href="#" class="hover:text-primary-light transition-colors">Hệ thống nhà sách</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4 sm:gap-8">
+        
+        <!-- Nút Menu Mobile -->
+        <button class="md:hidden text-gray-700 hover:text-primary p-1">
+            <span class="material-symbols-outlined text-3xl">menu</span>
+        </button>
+
+        <!-- Logo -->
+        <a th:href="@{/}" class="flex items-center gap-2 shrink-0">
+            <div class="bg-primary size-10 rounded-xl flex items-center justify-center text-white shadow-sm">
+                <span class="material-symbols-outlined text-[24px]">bolt</span>
+            </div>
+            <h1 class="font-black tracking-tight text-2xl uppercase text-primary hidden sm:block">Fahasa<span class="text-gray-900">Tech</span></h1>
+        </a>
+
+        <!-- Search Bar -->
+        <div class="flex-1 max-w-2xl relative hidden md:block">
+            <form th:action="@{/search}" method="get">
+                <input type="text" name="q" placeholder="Tìm kiếm sách, tác giả, nhà xuất bản..." 
+                       class="w-full bg-gray-100 border border-transparent rounded-xl pl-5 pr-14 py-3 focus:outline-none focus:bg-white focus:border-primary/50 focus:ring-4 focus:ring-primary/10 text-sm font-medium transition-all">
+                <button type="submit" class="absolute right-1.5 top-1.5 bottom-1.5 bg-primary text-white w-10 rounded-lg flex items-center justify-center hover:bg-primary-dark transition-colors shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">search</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Icons (Giỏ hàng, Tài khoản) -->
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+            
+            <a th:href="@{/cart}" class="relative p-2 text-gray-700 hover:text-primary transition-colors flex flex-col items-center group">
+                <div class="relative">
+                    <span class="material-symbols-outlined text-[28px]">shopping_cart</span>
+                    <span class="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] font-bold size-4 rounded-full flex items-center justify-center border-2 border-white shadow-sm">3</span>
+                </div>
+                <span class="text-[11px] font-bold hidden md:block group-hover:text-primary mt-0.5">Giỏ hàng</span>
+            </a>
+            
+            <div class="relative group">
+                <a th:href="@{/login}" class="p-2 text-gray-700 hover:text-primary transition-colors flex flex-col items-center">
+                    <span class="material-symbols-outlined text-[28px]">account_circle</span>
+                    <span class="text-[11px] font-bold hidden md:block mt-0.5">Tài khoản</span>
+                </a>
+                
+                <!-- Dropdown Hover -->
+                <div class="absolute right-0 top-[100%] pt-2 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                    <div class="bg-white rounded-xl shadow-xl border border-gray-100 flex flex-col py-2 overflow-hidden">
+                        <a th:href="@{/login}" class="px-5 py-2.5 text-sm font-bold text-gray-800 hover:bg-primary/5 hover:text-primary transition-colors">Đăng nhập</a>
+                        <a th:href="@{/register}" class="px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-primary/5 hover:text-primary transition-colors">Tạo tài khoản</a>
+                        <div class="h-px bg-gray-100 my-1"></div>
+                        <a th:href="@{/orders}" class="px-5 py-2.5 text-sm text-gray-600 hover:bg-gray-50 flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Đơn hàng của tôi</a>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Navigation Menu (Dưới Header) -->
+    <div class="border-t border-gray-100 hidden md:block">
+        <div class="max-w-7xl mx-auto px-4 flex items-center gap-8 h-12">
+            <!-- Nút Danh mục -->
+            <div class="relative group h-full flex items-center">
+                <button class="flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-primary transition-colors h-full">
+                    <span class="material-symbols-outlined text-[20px]">menu</span> Danh Mục Sản Phẩm
+                </button>
+            </div>
+            
+            <!-- Link ngang -->
+            <nav class="flex items-center gap-6 text-sm font-bold text-gray-700">
+                <a href="#" class="hover:text-primary transition-colors flex items-center gap-1.5"><span class="material-symbols-outlined text-amber-500 text-[18px]">bolt</span> Flash Sale</a>
+                <a href="#" class="hover:text-primary transition-colors flex items-center gap-1.5"><span class="material-symbols-outlined text-rose-500 text-[18px]">favorite</span> Sách Yêu Thích</a>
+                <a href="#" class="hover:text-primary transition-colors">Sách Văn Học</a>
+                <a href="#" class="hover:text-primary transition-colors">Kinh Tế</a>
+                <a href="#" class="hover:text-primary transition-colors">Ngoại Ngữ</a>
+            </nav>
+        </div>
+    </div>
+</header>
+</body>
+</html>

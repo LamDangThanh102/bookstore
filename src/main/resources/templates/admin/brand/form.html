@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layouts/layout.html}"
+      th:with="title=${brandDTO.id != null ? 'Cập nhật Thương hiệu' : 'Thêm Thương hiệu mới'}">
+<head>
+    <title>Thêm/Sửa Thương hiệu</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8 relative">
+
+    <form id="brand-form"
+          th:action="@{/admin/brands/save}" 
+          th:object="${brandDTO}" 
+          method="post" 
+          enctype="multipart/form-data">
+          
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <input type="hidden" th:field="*{id}"/>
+
+        <!-- Page Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+            <div class="flex items-center gap-3">
+                <a th:href="@{/admin/brands}" class="size-10 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl flex items-center justify-center text-gray-500 transition-colors shadow-sm">
+                    <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                </a>
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight"
+                        th:text="${brandDTO.id != null ? 'Cập nhật Thương hiệu' : 'Thêm Thương hiệu mới'}">
+                        Thêm Thương hiệu
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1">
+                        Thêm thông tin của Nhà xuất bản hoặc Hãng sản xuất.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="hidden sm:flex items-center gap-3">
+                <a th:href="@{/admin/brands}"
+                   class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-300 bg-white dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-gray-50 dark:hover:bg-white/5 transition-colors shadow-sm">
+                    Hủy bỏ
+                </a>
+                <button type="submit"
+                        class="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    Lưu thương hiệu
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${#fields.hasAnyErrors()}" class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 shadow-sm">
+            <p class="text-sm font-bold text-red-600 dark:text-red-400 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">error</span>
+                Vui lòng kiểm tra lại:
+            </p>
+            <ul class="list-disc list-inside text-xs font-medium text-red-500 dark:text-red-400 ml-6 space-y-1">
+                <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}">Lỗi</li>
+            </ul>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+            
+            <div class="lg:col-span-2 space-y-5 sm:space-y-6">
+                <div class="admin-card p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex items-center gap-2 mb-2 sm:mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                        <span class="material-symbols-outlined text-primary text-[20px]">branding_watermark</span>
+                        <h3 class="text-base font-bold text-gray-900 dark:text-white">Thông tin cơ bản</h3>
+                    </div>
+                    
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                            Tên thương hiệu (NXB) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" th:field="*{name}" id="nameInput" required
+                               placeholder="VD: Nhà Xuất Bản Trẻ"
+                               class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 transition-all"
+                               th:classappend="${#fields.hasErrors('name')} ? 'border-red-500 focus:border-red-500' : ''"/>
+                        <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-xs text-red-500 mt-1"></p>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-between">
+                            <span>Đường dẫn (Slug) <span class="text-red-500">*</span></span>
+                            <button type="button" onclick="generateSlugFromInput()" class="text-xs font-bold text-primary hover:text-primary-dark transition-colors flex items-center gap-1 bg-primary/10 px-2 py-1 rounded-md">
+                                <span class="material-symbols-outlined text-[14px]">autorenew</span> Tự động tạo
+                            </button>
+                        </label>
+                        <input type="text" th:field="*{slug}" id="slugInput" required
+                               placeholder="vd: nha-xuat-ban-tre"
+                               class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 font-mono text-gray-600 transition-all"
+                               th:classappend="${#fields.hasErrors('slug')} ? 'border-red-500 focus:border-red-500' : ''"/>
+                        <p th:if="${#fields.hasErrors('slug')}" th:errors="*{slug}" class="text-xs text-red-500 mt-1"></p>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Website chính thức</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">language</span>
+                            <input type="url" th:field="*{website}" placeholder="https://domain.com"
+                                   class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm pl-10 p-3 transition-all"/>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-semibold text-gray-700 dark:text-gray-300">Mô tả (Tùy chọn)</label>
+                        <textarea th:field="*{description}" rows="5"
+                                  placeholder="Vài nét giới thiệu về thương hiệu này..."
+                                  class="w-full rounded-xl bg-gray-50 dark:bg-[#0f1115] border border-transparent focus:border-primary/30 focus:ring-4 focus:ring-primary/10 text-sm p-3 resize-none transition-all"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="space-y-5 sm:space-y-6">
+                
+                <div class="admin-card p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex items-center gap-2 mb-2 sm:mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                        <span class="material-symbols-outlined text-primary text-[20px]">image</span>
+                        <h3 class="text-base font-bold text-gray-900 dark:text-white">Logo Thương hiệu</h3>
+                    </div>
+                    
+                    <div class="flex flex-col gap-3">
+                        <div id="image-preview-container" class="w-full aspect-square rounded-xl border-2 border-dashed border-gray-300 dark:border-border-dark bg-white dark:bg-[#0f1115] flex items-center justify-center p-4 overflow-hidden group shadow-sm">
+                            <img th:if="*{logo != null and logo != ''}" 
+                                 th:src="*{logo}" id="uploaded-image" class="max-h-full max-w-full object-contain transition-transform group-hover:scale-105" alt="Logo"/>
+                            
+                            <div th:unless="*{logo != null and logo != ''}" id="empty-image-icon" class="flex flex-col items-center justify-center text-gray-400">
+                                <span class="material-symbols-outlined text-4xl mb-1">add_photo_alternate</span>
+                                <span class="text-[10px] uppercase font-bold tracking-widest">Tải Logo</span>
+                            </div>
+                            
+                            <img src="#" id="uploaded-image-preview" class="max-h-full max-w-full object-contain hidden transition-transform group-hover:scale-105" alt="Logo"/>
+                        </div>
+                        
+                        <label class="flex items-center justify-center w-full py-3 border border-border-light dark:border-border-dark bg-gray-50 dark:bg-surface-dark hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl cursor-pointer transition-colors font-bold text-sm text-gray-700 dark:text-gray-300 shadow-sm">
+                            <span class="material-symbols-outlined text-[18px] mr-2 text-primary">upload_file</span> Chọn ảnh
+                            <input type="file" name="logoFile" accept="image/*" class="hidden" onchange="previewLogo(this)"/>
+                        </label>
+                        <input type="hidden" th:field="*{logo}" />
+                    </div>
+                </div>
+
+                <div class="admin-card p-4 sm:p-6 space-y-4 sm:space-y-5">
+                    <div class="flex items-center gap-2 mb-2 sm:mb-4 border-b border-border-light dark:border-border-dark pb-3">
+                        <span class="material-symbols-outlined text-primary text-[20px]">settings</span>
+                        <h3 class="text-base font-bold text-gray-900 dark:text-white">Cấu hình</h3>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-700 dark:text-gray-300">Trạng thái (Is Active)</p>
+                            <p class="text-[11px] text-gray-500">Hiển thị trên website</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" th:field="*{isActive}" class="sr-only peer"/>
+                            <div class="w-11 h-6 bg-gray-300 dark:bg-gray-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 p-4 bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark z-40 flex gap-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+            <a th:href="@{/admin/brands}" class="flex-1 flex items-center justify-center text-center py-3 rounded-xl bg-gray-100 dark:bg-white/5 font-bold text-gray-700 dark:text-gray-300 border border-border-light dark:border-border-dark">Hủy</a>
+            <button type="submit" class="flex-[2] text-center py-3 rounded-xl bg-primary font-bold text-white shadow-lg shadow-primary/30 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[20px]">save</span> Lưu
+            </button>
+        </div>
+
+    </form>
+
+    <th:block layout:fragment="scripts">
+        <script>
+            function generateSlug(text) {
+                return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+            }
+
+            function bindAutoSlug(nameId, slugId) {
+                const nameEl = document.getElementById(nameId);
+                const slugEl = document.getElementById(slugId);
+                if (!nameEl || !slugEl) return;
+                
+                let userEdited = slugEl.value.trim() !== '';
+                
+                nameEl.addEventListener('input', function() {
+                    if (!userEdited) slugEl.value = generateSlug(this.value);
+                });
+                
+                slugEl.addEventListener('input', function() {
+                    userEdited = this.value.trim() !== '';
+                });
+
+                window.generateSlugFromInput = function() {
+                    slugEl.value = generateSlug(nameEl.value);
+                    userEdited = false; 
+                    slugEl.classList.add('bg-green-50', 'dark:bg-green-900/20', 'border-green-500', 'text-green-700');
+                    setTimeout(() => slugEl.classList.remove('bg-green-50', 'dark:bg-green-900/20', 'border-green-500', 'text-green-700'), 500);
+                };
+            }
+            document.addEventListener('DOMContentLoaded', () => bindAutoSlug('nameInput', 'slugInput'));
+
+            function previewLogo(input) {
+                const previewEl = document.getElementById('uploaded-image-preview');
+                const emptyIcon = document.getElementById('empty-image-icon');
+                const existingImg = document.getElementById('uploaded-image');
+
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewEl.src = e.target.result;
+                        previewEl.classList.remove('hidden');
+                        if (emptyIcon) emptyIcon.classList.add('hidden');
+                        if (existingImg) existingImg.classList.add('hidden');
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        </script>
+    </th:block>
+</main>
+
+</body>
+</html>

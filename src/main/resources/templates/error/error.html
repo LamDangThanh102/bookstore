@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <title>Giỏ Hàng | Fahasa Tech</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="flex-grow pt-32 pb-20 px-4 md:px-6 flex items-center justify-center w-full">
+        
+        <!-- Abstract background elements -->
+        <div class="fixed top-[20%] left-[10%] w-72 h-72 bg-primary/5 rounded-full blur-[80px] pointer-events-none -z-10"></div>
+        <div class="fixed bottom-[20%] right-[10%] w-96 h-96 bg-primary/5 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+
+        <div class="material-card p-10 md:p-16 w-full max-w-3xl mx-auto text-center relative overflow-hidden flex flex-col items-center shadow-material-4">
+            
+            <!-- Large Background Text (500) -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] text-[150px] md:text-[250px] font-black text-gray-100 dark:text-[#181818] z-0 select-none pointer-events-none leading-none">
+                500
+            </div>
+
+            <!-- Icon -->
+            <div class="relative z-10 size-20 md:size-24 bg-red-50 dark:bg-primary/10 text-primary rounded-full flex items-center justify-center mb-8 shadow-sm ring-8 ring-red-50/50 dark:ring-primary/5">
+                <span class="material-symbols-outlined text-4xl md:text-5xl">engineering</span>
+            </div>
+
+            <!-- Text Content -->
+            <h2 class="relative z-10 text-3xl md:text-4xl font-black uppercase tracking-tight text-gray-900 dark:text-white mb-4">
+                Hệ Thống <span class="text-primary">Gặp Sự Cố</span>
+            </h2>
+            <p class="relative z-10 text-sm md:text-base text-gray-600 dark:text-gray-400 mb-10 max-w-md mx-auto leading-relaxed font-medium">
+                Rất tiếc, đã có lỗi xảy ra từ phía máy chủ. Đội ngũ kỹ thuật của Fahasa Tech đang tích cực khắc phục sự cố này. Vui lòng thử lại sau ít phút.
+            </p>
+
+            <!-- Actions -->
+            <div class="relative z-10 flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                <button class="material-btn bg-white dark:bg-[#121212] border-2 border-primary text-primary px-8 py-3.5 rounded-xl hover:bg-primary/5 flex items-center justify-center gap-2 text-sm" onclick="window.location.reload()">
+                    <span class="material-symbols-outlined text-[20px]">refresh</span> Thử lại ngay
+                </button>
+                <button class="material-btn bg-primary text-white px-8 py-3.5 rounded-xl shadow-material-2 hover:bg-red-700 flex items-center justify-center gap-2 text-sm" onclick="window.location.href='index.html'">
+                    <span class="material-symbols-outlined text-[20px]">home</span> Về trang chủ
+                </button>
+            </div>
+            
+            <!-- Support Info -->
+            <div class="relative z-10 mt-12 pt-8 border-t border-gray-200 dark:border-gray-700 w-full flex flex-col items-center">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-4">Bạn cần hỗ trợ khẩn cấp?</p>
+                <div class="flex flex-wrap justify-center gap-6 md:gap-10">
+                    <a href="mailto:support@fahasatech.com" class="flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">
+                        <div class="size-8 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center text-gray-500">
+                            <span class="material-symbols-outlined text-[16px]">mail</span>
+                        </div>
+                        support@fahasatech.com
+                    </a>
+                    <a href="tel:19006688" class="flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-primary transition-colors">
+                        <div class="size-8 rounded-full bg-gray-100 dark:bg-white/5 flex items-center justify-center text-gray-500">
+                            <span class="material-symbols-outlined text-[16px]">call</span>
+                        </div>
+                        1900 6688
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+</body>
+</html>

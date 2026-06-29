@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ef4444",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-display">
+<!-- Header / Logo Area -->
+<header class="w-full max-w-7xl mx-auto px-6 py-8 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center gap-3">
+<div class="bg-primary p-2 rounded-lg flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-2xl">terminal</span>
+</div>
+<h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Fahasa Tech</h1>
+</div>
+<div class="hidden md:block">
+<span class="text-sm font-medium text-slate-500 dark:text-slate-400">Error Code: 500</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow flex flex-col items-center justify-center px-6 py-12 text-center">
+<div class="max-w-2xl w-full">
+<!-- Illustration / Icon -->
+<div class="relative mb-12 flex justify-center">
+<div class="absolute inset-0 bg-primary/10 blur-3xl rounded-full scale-150"></div>
+<div class="relative bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+<span class="material-symbols-outlined text-primary text-8xl leading-none">settings_suggest</span>
+</div>
+</div>
+<!-- Error Message -->
+<h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-slate-50 mb-4">
+                Hệ thống đang gặp sự cố nhỏ
+            </h2>
+<p class="text-lg text-slate-600 dark:text-slate-400 mb-10 max-w-lg mx-auto leading-relaxed">
+                Đã có lỗi xảy ra từ phía hệ thống (Lỗi 500). Đội ngũ kỹ thuật của Fahasa Tech đang nhanh chóng khắc phục. Vui lòng thử lại sau ít phút.
+            </p>
+<!-- Action Buttons -->
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+<button class="w-full sm:w-auto px-8 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">refresh</span>
+                    Thử lại ngay
+                </button>
+<a th:href="@{/}" class="w-full sm:w-auto px-8 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition-all">
+                    Quay lại trang chủ
+                </a>
+</div>
+<!-- Support Info -->
+<div class="mt-16 pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col items-center gap-4">
+<p class="text-slate-500 dark:text-slate-400 text-sm">Bạn cần hỗ trợ gấp?</p>
+<div class="flex flex-wrap justify-center gap-6">
+<a class="flex items-center gap-2 text-primary font-medium hover:underline" href="mailto:support@fahasatech.com">
+<span class="material-symbols-outlined text-lg">mail</span>
+                        support@fahasatech.com
+                    </a>
+<a class="flex items-center gap-2 text-primary font-medium hover:underline" href="tel:19001234">
+<span class="material-symbols-outlined text-lg">call</span>
+                        1900 xxxx
+                    </a>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800">
+<p class="text-sm text-slate-500 dark:text-slate-400">
+            © 2024 Fahasa Tech. All rights reserved.
+        </p>
+<div class="flex gap-6">
+<a class="text-sm text-slate-500 dark:text-slate-400 hover:text-primary transition-colors" href="#">Điều khoản</a>
+<a class="text-sm text-slate-500 dark:text-slate-400 hover:text-primary transition-colors" href="#">Chính sách bảo mật</a>
+<a class="text-sm text-slate-500 dark:text-slate-400 hover:text-primary transition-colors" href="#">Trạng thái hệ thống</a>
+</div>
+</footer>
+<!-- Abstract decorative backgrounds -->
+<div class="fixed top-0 right-0 -z-10 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
+<div class="fixed bottom-0 left-0 -z-10 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
+</body></html>

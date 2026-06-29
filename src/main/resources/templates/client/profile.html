@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <title>Hồ sơ của tôi | Fahasa Tech</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="w-full pb-20">
+    
+    <div class="mb-8 mt-4 border-b border-gray-200 dark:border-gray-800 pb-4">
+        <h2 class="text-2xl md:text-3xl font-bold uppercase tracking-tight text-gray-900 dark:text-white">
+            Tài khoản của tôi
+        </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 items-start relative">
+        
+        <!-- SIDEBAR MENU -->
+        <div class="md:col-span-1 material-card p-6 bg-surface-light dark:bg-surface-dark md:sticky md:top-28">
+            <div class="flex items-center gap-4 border-b border-gray-100 dark:border-gray-800 pb-6 mb-6">
+                <div class="size-14 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xl uppercase shadow-sm">
+                    <span th:text="${#strings.substring(userInfo.name, 0, 1)}">U</span>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Tài khoản</p>
+                    <p class="font-bold text-gray-900 dark:text-white truncate max-w-[150px]" id="sidebarUserName" th:text="${userInfo.name}">Tên Khách Hàng</p>
+                </div>
+            </div>
+
+            <nav class="space-y-2">
+                <button onclick="switchTab('info')" id="btn-info" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors bg-primary/10 text-primary tab-btn">
+                    <span class="material-symbols-outlined text-[20px]">person</span> Thông tin cá nhân
+                </button>
+                <button onclick="switchTab('orders')" id="btn-orders" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 tab-btn">
+                    <span class="material-symbols-outlined text-[20px]">local_shipping</span> Lịch sử đơn hàng
+                </button>
+                <button onclick="switchTab('addresses')" id="btn-addresses" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 tab-btn">
+                    <span class="material-symbols-outlined text-[20px]">location_on</span> Sổ địa chỉ
+                </button>
+                
+                <form th:action="@{/logout}" method="post" class="pt-4 mt-4 border-t border-gray-100 dark:border-gray-800">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+                    <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">logout</span> Đăng xuất
+                    </button>
+                </form>
+            </nav>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="md:col-span-3 space-y-6">
+            
+            <!-- TAB 1: THÔNG TIN CÁ NHÂN & BẢO MẬT -->
+            <div id="tab-info" class="tab-content block animate-[fadeIn_0.3s_ease-out]">
+                <div class="material-card p-6 md:p-8 bg-surface-light dark:bg-surface-dark">
+                    <h3 class="text-lg font-bold uppercase tracking-tight mb-6 text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-4">
+                        Hồ sơ của bạn
+                    </h3>
+                    
+                    <!-- Phần Cập nhật thông tin cơ bản -->
+                    <form id="profileForm" class="space-y-6 max-w-xl">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Họ và tên</label>
+                            <input type="text" id="profileName" name="name" th:value="${userInfo.name}" required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white shadow-inner">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Email (Đăng nhập)</label>
+                            <input type="email" th:value="${userInfo.email}" disabled class="w-full bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-gray-800 rounded-lg px-4 py-3 text-sm text-gray-500 cursor-not-allowed">
+                        </div>
+                        
+                        <div class="pt-2">
+                            <button type="button" onclick="updateProfile()" id="btnUpdateProfile" class="material-btn bg-primary text-white px-8 py-3 rounded-lg text-sm transition-colors shadow-sm hover:bg-primary-dark">
+                                Cập nhật thông tin
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Phần Đổi mật khẩu -->
+                    <div class="mt-10 pt-8 border-t border-gray-100 dark:border-gray-800">
+                        <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[20px] text-gray-400">lock_reset</span> Bảo mật mật khẩu
+                        </h4>
+                        <form id="passwordForm" class="space-y-5 max-w-xl">
+                            <div class="space-y-2">
+                                <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Mật khẩu hiện tại <span class="text-red-500">*</span></label>
+                                <input type="password" id="oldPassword" required placeholder="Nhập mật khẩu hiện tại..." class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white shadow-inner">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="space-y-2">
+                                    <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Mật khẩu mới <span class="text-red-500">*</span></label>
+                                    <input type="password" id="newPassword" required placeholder="Ít nhất 6 ký tự..." class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white shadow-inner">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400 ml-1">Xác nhận mật khẩu <span class="text-red-500">*</span></label>
+                                    <input type="password" id="confirmPassword" required placeholder="Nhập lại mật khẩu mới..." class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none text-gray-900 dark:text-white shadow-inner">
+                                </div>
+                            </div>
+                            <div class="pt-4">
+                                <button type="button" onclick="changePassword()" id="btnChangePassword" class="material-btn bg-gray-800 dark:bg-gray-700 text-white px-8 py-3 rounded-lg text-sm transition-colors shadow-sm hover:bg-gray-900 dark:hover:bg-gray-600 flex items-center gap-2">
+                                    Lưu mật khẩu mới
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 2: LỊCH SỬ ĐƠN HÀNG -->
+            <div id="tab-orders" class="tab-content hidden animate-[fadeIn_0.3s_ease-out]">
+                
+                <div th:if="${orders.isEmpty()}" class="material-card p-12 text-center bg-surface-light dark:bg-surface-dark">
+                    <span class="material-symbols-outlined text-7xl text-gray-300 mb-4">receipt_long</span>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white mb-2">Chưa có đơn hàng nào</p>
+                    <p class="text-sm text-gray-500 mb-6">Bạn chưa thực hiện giao dịch nào trên hệ thống.</p>
+                    <a th:href="@{/products}" class="material-btn bg-primary text-white px-6 py-2.5 rounded-lg text-sm hover:bg-primary-dark inline-block">Mua sắm ngay</a>
+                </div>
+
+                <div th:unless="${orders.isEmpty()}" class="space-y-6">
+                    <div th:each="order : ${orders}" class="material-card overflow-hidden bg-surface-light dark:bg-surface-dark border border-transparent hover:border-primary/20 transition-colors">
+                        <!-- Order Header -->
+                        <div class="bg-gray-50 dark:bg-[#121212] p-4 flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 dark:border-gray-800">
+                            <div class="flex items-center gap-4">
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Mã Đơn</p>
+                                    <p class="font-black text-primary text-base" th:text="'#ORD-' + ${order.id}">#ORD-1</p>
+                                </div>
+                                <div class="hidden sm:block w-px h-8 bg-gray-200 dark:bg-gray-700"></div>
+                                <div class="hidden sm:block">
+                                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Ngày đặt</p>
+                                    <p class="font-bold text-gray-900 dark:text-white text-sm" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-2" th:switch="${order.orderStatus.name()}">
+                                <span th:case="'PENDING'" class="bg-amber-50 text-amber-600 border border-amber-200 px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">hourglass_empty</span> Chờ xác nhận</span>
+                                <span th:case="'CONFIRMED'" class="bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">check_circle</span> Đã xác nhận</span>
+                                <span th:case="'SHIPPING'" class="bg-indigo-50 text-indigo-600 border border-indigo-200 px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">local_shipping</span> Đang giao</span>
+                                <span th:case="'DELIVERED'" class="bg-emerald-50 text-emerald-600 border border-emerald-200 px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">task_alt</span> Hoàn thành</span>
+                                <span th:case="'CANCELLED'" class="bg-gray-100 text-gray-500 border border-gray-200 px-3 py-1 rounded text-[11px] font-bold uppercase tracking-widest flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">cancel</span> Đã hủy</span>
+                            </div>
+                        </div>
+
+                        <!-- Order Body -->
+                        <div class="p-4 space-y-4">
+                            <div th:each="item, iterStat : ${order.items}" th:if="${iterStat.index < 2}" class="flex items-center gap-4">
+                                <img th:src="${item.productImage}" class="size-16 object-contain bg-white border border-gray-100 rounded-lg p-1">
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm font-bold text-gray-900 dark:text-white truncate" th:text="${item.productName}">Tên sách</h4>
+                                    <p class="text-xs text-gray-500 mt-1">Phân loại: <span th:text="${item.variantName != null ? item.variantName : 'Mặc định'}"></span></p>
+                                    <p class="text-xs font-bold text-gray-700 dark:text-gray-300 mt-1" th:text="'x' + ${item.quantity}">x1</p>
+                                </div>
+                                <p class="font-bold text-primary text-sm whitespace-nowrap" th:text="${#numbers.formatInteger(item.price, 0, 'COMMA')} + 'đ'">0đ</p>
+                            </div>
+                            <div th:if="${order.items.size() > 2}" class="text-center pt-2">
+                                <span class="text-xs font-bold text-gray-400 bg-gray-50 dark:bg-white/5 px-3 py-1 rounded-full">
+                                    Và <span th:text="${order.items.size() - 2}"></span> sản phẩm khác...
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Order Footer -->
+                        <div class="bg-gray-50/50 dark:bg-white/5 p-4 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-4">
+                            <p class="text-sm text-gray-600 dark:text-gray-400">
+                                Thành tiền: <strong class="text-xl text-primary font-black ml-1" th:text="${#numbers.formatInteger(order.totalAmount, 0, 'COMMA')} + 'đ'">0đ</strong>
+                            </p>
+                            <div class="flex gap-2">
+                                <!-- Điều hướng tới trang Success hóa đơn để xem lại chi tiết -->
+                                <a th:href="@{/checkout/success/{id}(id=${order.id})}" class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg text-sm font-bold hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+                                    Xem chi tiết
+                                </a>
+                                <a th:if="${order.orderStatus.name() == 'DELIVERED'}" th:href="@{/products}" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold shadow-sm hover:bg-primary-dark transition-colors">
+                                    Mua lại
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SỔ ĐỊA CHỈ -->
+            <div id="tab-addresses" class="tab-content hidden animate-[fadeIn_0.3s_ease-out]">
+                
+                <div class="material-card p-6 md:p-8 bg-surface-light dark:bg-surface-dark mb-6">
+                    <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-4 mb-6">
+                        <h3 class="text-lg font-bold uppercase tracking-tight text-gray-900 dark:text-white">
+                            Địa chỉ nhận hàng
+                        </h3>
+                        <button onclick="openAddressModal()" class="material-btn bg-primary text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm hover:bg-primary-dark transition-colors">
+                            <span class="material-symbols-outlined text-[16px]">add</span> Thêm địa chỉ mới
+                        </button>
+                    </div>
+
+                    <div th:if="${addresses.isEmpty()}" class="text-center py-8">
+                        <p class="text-gray-500 text-sm">Bạn chưa lưu địa chỉ nào.</p>
+                    </div>
+
+                    <div th:unless="${addresses.isEmpty()}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div th:each="addr : ${addresses}" class="p-5 border rounded-xl relative transition-all"
+                             th:classappend="${addr.isDefault} ? 'border-primary bg-primary/5 shadow-sm' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-[#121212]'">
+                             
+                            <span th:if="${addr.isDefault}" class="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded shadow-sm">
+                                Mặc định
+                            </span>
+
+                            <div class="flex items-center gap-2 mb-2">
+                                <h4 class="font-bold text-gray-900 dark:text-white" th:text="${addr.recipientName}">Tên</h4>
+                                <span class="text-gray-300 dark:text-gray-600">|</span>
+                                <p class="text-sm font-medium text-gray-600 dark:text-gray-400" th:text="${addr.recipientPhone}">SĐT</p>
+                            </div>
+                            
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
+                                <span th:text="${addr.streetAddress}">Đường</span><br/>
+                                <span th:text="${addr.wardName} + ', ' + ${addr.districtName} + ', ' + ${addr.provinceName}">Phường, Quận, Tỉnh</span>
+                            </p>
+
+                            <div class="flex items-center gap-4 text-sm mt-auto border-t border-gray-100 dark:border-gray-800 pt-3">
+                                <!-- Truyền dữ liệu vào hàm để mở Modal Edit -->
+                                <button th:onclick="openAddressModal([[${addr.id}]], [[${addr.recipientName}]], [[${addr.recipientPhone}]], [[${addr.provinceCode}]], [[${addr.districtCode}]], [[${addr.wardCode}]], [[${addr.streetAddress}]], [[${addr.isDefault}]])" class="text-blue-600 hover:text-blue-800 font-bold transition-colors">Sửa</button>
+                                
+                                <button th:unless="${addr.isDefault}" th:onclick="'deleteAddress(' + ${addr.id} + ')'" class="text-red-600 hover:text-red-800 font-bold transition-colors">Xóa</button>
+                                
+                                <button th:unless="${addr.isDefault}" th:onclick="'setDefaultAddress(' + ${addr.id} + ')'" class="ml-auto text-gray-500 hover:text-primary font-medium text-[12px] border border-gray-300 rounded px-2 py-1 transition-colors">Thiết lập Mặc định</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL THÊM / SỬA ĐỊA CHỈ (Ẩn mặc định)               -->
+    <!-- ==================================================== -->
+    <div id="addressModal" class="hidden fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-surface-dark w-full max-w-2xl rounded-2xl shadow-material-4 p-6 md:p-8 overflow-y-auto max-h-[90vh]">
+            <div class="flex items-center justify-between mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
+                <h3 id="modalTitle" class="text-xl font-bold uppercase tracking-tight text-gray-900 dark:text-white">Thêm địa chỉ mới</h3>
+                <button onclick="closeAddressModal()" class="text-gray-400 hover:text-red-500 transition-colors bg-gray-100 dark:bg-white/10 rounded-full p-1"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            
+            <form id="addressForm" class="space-y-5">
+                <input type="hidden" id="addrId" name="id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Họ và tên</label>
+                        <input type="text" id="addrName" name="recipientName" required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2.5 mt-1 text-sm outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Số điện thoại</label>
+                        <input type="tel" id="addrPhone" name="recipientPhone" required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2.5 mt-1 text-sm outline-none focus:border-primary">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Tỉnh/Thành</label>
+                        <select id="addrProvince" name="provinceCode" required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2.5 mt-1 text-sm outline-none focus:border-primary">
+                            <option value="">Chọn Tỉnh/Thành</option>
+                        </select>
+                        <input type="hidden" id="addrProvinceName" name="provinceName">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Quận/Huyện</label>
+                        <select id="addrDistrict" name="districtCode" required disabled class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2.5 mt-1 text-sm outline-none focus:border-primary disabled:opacity-50">
+                            <option value="">Chọn Quận/Huyện</option>
+                        </select>
+                        <input type="hidden" id="addrDistrictName" name="districtName">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Phường/Xã</label>
+                        <select id="addrWard" name="wardCode" required disabled class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2.5 mt-1 text-sm outline-none focus:border-primary disabled:opacity-50">
+                            <option value="">Chọn Phường/Xã</option>
+                        </select>
+                        <input type="hidden" id="addrWardName" name="wardName">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Địa chỉ cụ thể</label>
+                    <input type="text" id="addrStreet" name="streetAddress" required class="w-full bg-gray-50 dark:bg-[#121212] border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2.5 mt-1 text-sm outline-none focus:border-primary" placeholder="Số nhà, Tên đường...">
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <input type="checkbox" id="addrIsDefault" name="isDefault" value="true" class="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary dark:bg-gray-700 dark:border-gray-600">
+                    <label for="addrIsDefault" class="text-sm font-medium text-gray-900 dark:text-gray-300 cursor-pointer">Đặt làm địa chỉ mặc định</label>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-6 border-t border-gray-100 dark:border-gray-700 mt-6">
+                    <button type="button" onclick="closeAddressModal()" class="px-6 py-2.5 rounded-lg text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">Hủy</button>
+                    <button type="button" onclick="submitAddressForm()" id="btnSubmitAddress" class="px-6 py-2.5 rounded-lg text-sm font-bold text-white bg-primary hover:bg-primary-dark transition-colors shadow-sm">Lưu địa chỉ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<th:block layout:fragment="scripts">
+    <script>
+        // Lấy CSRF từ Head layout dùng chung
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+
+        // 1. Chuyển Tab
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 tab-btn';
+            });
+            document.getElementById('btn-' + tabName).className = 'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-colors bg-primary/10 text-primary tab-btn';
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden'); content.classList.remove('block');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.add('block');
+            
+            window.location.hash = tabName;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.location.hash) {
+                const tab = window.location.hash.substring(1);
+                if (document.getElementById('btn-' + tab)) switchTab(tab);
+            }
+        });
+
+        // 2. CẬP NHẬT THÔNG TIN CÁ NHÂN
+        async function updateProfile() {
+            const name = document.getElementById('profileName').value;
+            if(!name.trim()) return Toast.fire({icon:'warning', title:'Tên không được để trống'});
+            
+            const btn = document.getElementById('btnUpdateProfile');
+            const originTxt = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px] pt-1">sync</span>';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/profile/update-info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrfHeader]: csrfToken },
+                    body: new URLSearchParams({ name: name })
+                });
+                const data = await res.json();
+                if(res.ok && data.success) {
+                    Toast.fire({icon:'success', title: data.message});
+                    document.getElementById('sidebarUserName').innerText = name; // Update UI
+                } else {
+                    Swal.fire('Lỗi', data.message, 'error');
+                }
+            } catch(e) {
+                Swal.fire('Lỗi', 'Có lỗi kết nối hệ thống', 'error');
+            } finally {
+                btn.innerHTML = originTxt;
+                btn.disabled = false;
+            }
+        }
+
+        // 3. ĐỔI MẬT KHẨU
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!oldPassword || !newPassword || !confirmPassword) {
+                return Toast.fire({icon:'warning', title:'Vui lòng nhập đủ các trường mật khẩu!'});
+            }
+            if (newPassword !== confirmPassword) {
+                return Toast.fire({icon:'warning', title:'Mật khẩu xác nhận không khớp!'});
+            }
+            if (newPassword.length < 6) {
+                return Toast.fire({icon:'warning', title:'Mật khẩu mới phải dài ít nhất 6 ký tự!'});
+            }
+
+            const btn = document.getElementById('btnChangePassword');
+            const originTxt = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">sync</span> Đang lưu...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/profile/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrfHeader]: csrfToken },
+                    body: new URLSearchParams({ oldPassword, newPassword, confirmPassword })
+                });
+                const data = await res.json();
+                if(res.ok && data.success) {
+                    Swal.fire('Thành công!', data.message, 'success');
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    Swal.fire('Lỗi', data.message, 'error');
+                }
+            } catch(e) {
+                Swal.fire('Lỗi', 'Có lỗi kết nối hệ thống', 'error');
+            } finally {
+                btn.innerHTML = originTxt;
+                btn.disabled = false;
+            }
+        }
+
+        // ===============================================
+        // 4. QUẢN LÝ SỔ ĐỊA CHỈ (MODAL & API)
+        // ===============================================
+        let currentEditingAddress = {}; 
+
+        function openAddressModal(id = '', name = '', phone = '', prov = '', dist = '', ward = '', street = '', isDef = false) {
+            document.getElementById('addrId').value = id;
+            document.getElementById('addrName').value = name;
+            document.getElementById('addrPhone').value = phone;
+            document.getElementById('addrStreet').value = street;
+            document.getElementById('addrIsDefault').checked = isDef;
+            document.getElementById('modalTitle').innerText = id ? 'Cập nhật địa chỉ' : 'Thêm địa chỉ mới';
+            
+            currentEditingAddress = { prov, dist, ward };
+
+            // Trigger reset API
+            loadProvinces();
+
+            document.getElementById('addressModal').classList.remove('hidden');
+        }
+
+        function closeAddressModal() {
+            document.getElementById('addressModal').classList.add('hidden');
+            document.getElementById('addressForm').reset();
+        }
+
+        // Xử lý Form Địa chỉ
+        async function submitAddressForm() {
+            const form = document.getElementById('addressForm');
+            if(!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitAddress');
+            btn.innerText = 'Đang lưu...'; btn.disabled = true;
+
+            try {
+                const formData = new URLSearchParams(new FormData(form));
+                const res = await fetch('/profile/address/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrfHeader]: csrfToken },
+                    body: formData.toString()
+                });
+                const data = await res.json();
+                if(res.ok && data.success) {
+                    window.location.reload(); 
+                } else {
+                    Swal.fire('Lỗi', data.message, 'error');
+                }
+            } catch(e) {
+                Swal.fire('Lỗi', 'Không thể kết nối máy chủ', 'error');
+            } finally {
+                btn.innerText = 'Lưu địa chỉ'; btn.disabled = false;
+            }
+        }
+
+        async function deleteAddress(id) {
+            if(!confirm('Bạn có chắc muốn xóa địa chỉ này?')) return;
+            try {
+                const res = await fetch('/profile/address/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrfHeader]: csrfToken },
+                    body: new URLSearchParams({ id: id })
+                });
+                if(res.ok) window.location.reload();
+            } catch(e) { Swal.fire('Lỗi', 'Có lỗi xảy ra', 'error'); }
+        }
+
+        async function setDefaultAddress(id) {
+            try {
+                const res = await fetch('/profile/address/set-default', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', [csrfHeader]: csrfToken },
+                    body: new URLSearchParams({ id: id })
+                });
+                if(res.ok) window.location.reload();
+            } catch(e) { Swal.fire('Lỗi', 'Có lỗi xảy ra', 'error'); }
+        }
+
+        // --- API Hành chính cho Form Modal ---
+        const pSelect = document.getElementById('addrProvince');
+        const dSelect = document.getElementById('addrDistrict');
+        const wSelect = document.getElementById('addrWard');
+        
+        const pName = document.getElementById('addrProvinceName');
+        const dName = document.getElementById('addrDistrictName');
+        const wName = document.getElementById('addrWardName');
+
+        function loadProvinces() {
+            pSelect.innerHTML = '<option value="">Chọn Tỉnh/Thành</option>';
+            dSelect.innerHTML = '<option value="">Chọn Quận/Huyện</option>'; dSelect.disabled = true;
+            wSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>'; wSelect.disabled = true;
+
+            fetch('https://provinces.open-api.vn/api/p/')
+                .then(r => r.json())
+                .then(data => {
+                    data.forEach(p => {
+                        const opt = new Option(p.name, p.code);
+                        pSelect.add(opt);
+                    });
+                    
+                    if(currentEditingAddress.prov) {
+                        pSelect.value = currentEditingAddress.prov;
+                        pSelect.dispatchEvent(new Event('change'));
+                    }
+                });
+        }
+
+        pSelect.addEventListener('change', function() {
+            const code = this.value;
+            pName.value = this.options[this.selectedIndex]?.text || "";
+            dSelect.innerHTML = '<option value="">Chọn Quận/Huyện</option>';
+            wSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>'; wSelect.disabled = true;
+
+            if (code) {
+                dSelect.disabled = false;
+                fetch(`https://provinces.open-api.vn/api/p/${code}?depth=2`)
+                    .then(r => r.json())
+                    .then(data => {
+                        data.districts.forEach(d => dSelect.add(new Option(d.name, d.code)));
+                        if(currentEditingAddress.dist && code == currentEditingAddress.prov) {
+                            dSelect.value = currentEditingAddress.dist;
+                            dSelect.dispatchEvent(new Event('change'));
+                        }
+                    });
+            } else { dSelect.disabled = true; }
+        });
+
+        dSelect.addEventListener('change', function() {
+            const code = this.value;
+            dName.value = this.options[this.selectedIndex]?.text || "";
+            wSelect.innerHTML = '<option value="">Chọn Phường/Xã</option>';
+
+            if (code) {
+                wSelect.disabled = false;
+                fetch(`https://provinces.open-api.vn/api/d/${code}?depth=2`)
+                    .then(r => r.json())
+                    .then(data => {
+                        data.wards.forEach(w => wSelect.add(new Option(w.name, w.code)));
+                        if(currentEditingAddress.ward && code == currentEditingAddress.dist) {
+                            wSelect.value = currentEditingAddress.ward;
+                            wSelect.dispatchEvent(new Event('change')); // Lưu tên phường
+                        }
+                    });
+            } else { wSelect.disabled = true; }
+        });
+
+        wSelect.addEventListener('change', function() {
+            wName.value = this.value ? this.options[this.selectedIndex].text : "";
+        });
+
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</th:block>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/layouts/layout.html}"
+    th:with="title='Dashboard'">
+	
+<body>
+<main class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark pb-24 sm:pb-8" layout:fragment="content">
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tight">Dashboard</h2>
+                    <p class="text-sm text-gray-500 mt-1">Chào mừng quay trở lại! Dưới đây là thống kê tổng quan.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Gắn sự kiện onchange reload trang và truyền param -->
+                    <select onchange="window.location.href='/admin/dashboard?timeRange=' + this.value" 
+                            class="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark font-medium text-sm rounded-lg px-4 py-2 outline-none focus:border-primary">
+                        <option value="today" th:selected="${timeRange == 'today'}">Hôm nay</option>
+                        <option value="7days" th:selected="${timeRange == '7days'}">7 ngày qua</option>
+                        <option value="thisMonth" th:selected="${timeRange == 'thisMonth' || timeRange == null}">Tháng này</option>
+                    </select>
+                    <a th:href="@{/admin/reports}" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">download</span> Báo cáo
+                    </a>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 4 THẺ THỐNG KÊ (Dynamic Data) -->
+            <!-- ========================================== -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Doanh thu -->
+                <div class="admin-card p-6 relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <!-- Tiêu đề thay đổi linh hoạt theo lựa chọn -->
+                            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1" 
+                               th:text="'Doanh thu (' + (${timeRange == 'today'} ? 'Hôm nay' : (${timeRange == '7days'} ? '7 ngày qua' : 'Tháng này')) + ')'">
+                                Doanh thu (Tháng này)
+                            </p>
+                            <h3 class="text-2xl font-black text-gray-900 dark:text-white"
+                                th:text="${monthlyRevenue != null ? #numbers.formatInteger(monthlyRevenue, 0, 'COMMA') + ' ₫' : '0 ₫'}">0 ₫</h3>
+                        </div>
+                        <div class="size-10 rounded-xl bg-green-100 dark:bg-green-500/10 text-green-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined">payments</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 text-sm relative z-10">
+                        <span class="material-symbols-outlined text-green-500 text-[16px]">trending_up</span>
+                        <span class="text-green-500 font-bold">Cập nhật lúc</span>
+                        <span class="text-gray-400 text-xs ml-1" th:text="${#temporals.format(#temporals.createNow(), 'HH:mm')}"></span>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 text-green-500/5 group-hover:scale-110 transition-transform duration-500 pointer-events-none">
+                        <span class="material-symbols-outlined text-9xl" style="font-variation-settings: 'FILL' 1;">payments</span>
+                    </div>
+                </div>
+
+                <!-- Đơn hàng -->
+                <div class="admin-card p-6 relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Tổng đơn hàng</p>
+                            <h3 class="text-2xl font-black text-gray-900 dark:text-white" th:text="${totalOrders != null ? totalOrders : '0'}">0</h3>
+                        </div>
+                        <div class="size-10 rounded-xl bg-blue-100 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined">local_shipping</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 text-sm relative z-10">
+                        <span class="material-symbols-outlined text-blue-500 text-[16px]">info</span>
+                        <span class="text-blue-500 font-bold" th:text="${pendingOrders != null ? pendingOrders : '0'}">0</span>
+                        <span class="text-gray-400 text-xs ml-1">đơn đang chờ duyệt</span>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 text-blue-500/5 group-hover:scale-110 transition-transform duration-500 pointer-events-none">
+                        <span class="material-symbols-outlined text-9xl" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+                    </div>
+                </div>
+
+                <!-- Khách hàng -->
+                <div class="admin-card p-6 relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Khách hàng</p>
+                            <h3 class="text-2xl font-black text-gray-900 dark:text-white" th:text="${totalUsers != null ? totalUsers : '0'}">0</h3>
+                        </div>
+                        <div class="size-10 rounded-xl bg-purple-100 dark:bg-purple-500/10 text-purple-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined">group</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 text-sm relative z-10">
+                        <span class="material-symbols-outlined text-purple-500 text-[16px]">how_to_reg</span>
+                        <span class="text-purple-500 font-bold">Tổng số</span>
+                        <span class="text-gray-400 text-xs ml-1">tài khoản hệ thống</span>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 text-purple-500/5 group-hover:scale-110 transition-transform duration-500 pointer-events-none">
+                        <span class="material-symbols-outlined text-9xl" style="font-variation-settings: 'FILL' 1;">group</span>
+                    </div>
+                </div>
+
+                <!-- Cảnh báo tồn kho -->
+                <div class="admin-card p-6 relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-4 relative z-10">
+                        <div>
+                            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">Cảnh báo tồn kho</p>
+                            <h3 class="text-2xl font-black text-red-500" th:text="${lowStockCount != null ? lowStockCount : '0'}">0</h3>
+                        </div>
+                        <div class="size-10 rounded-xl bg-red-100 dark:bg-red-500/10 text-red-600 flex items-center justify-center">
+                            <span class="material-symbols-outlined">warning</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 text-sm relative z-10">
+                        <span class="material-symbols-outlined text-red-500 text-[16px]">error</span>
+                        <span class="text-red-500 font-bold">Sản phẩm sắp hết</span>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 text-red-500/5 group-hover:scale-110 transition-transform duration-500 pointer-events-none">
+                        <span class="material-symbols-outlined text-9xl" style="font-variation-settings: 'FILL' 1;">warning</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- MAIN GRID (CHART & TOP PRODUCTS) -->
+            <!-- ========================================== -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                
+                <!-- Chart (Đã tích hợp Chart.js) -->
+                <div class="admin-card lg:col-span-2 p-6 flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">bar_chart</span>
+                            Biểu đồ <span th:text="${timeRange == 'today' ? 'Hôm nay' : (timeRange == '7days' ? '7 ngày qua' : 'Tháng này')}">Doanh thu</span>
+                        </h3>
+                        <button class="text-gray-400 hover:text-primary transition-colors"><span class="material-symbols-outlined">more_vert</span></button>
+                    </div>
+                    
+                    <!-- Khung chứa Canvas Chart.js -->
+                    <div class="flex-1 relative w-full min-h-[250px] mt-2">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Sản Phẩm Bán Chạy (Dynamic) -->
+                <div class="admin-card p-6 flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-[20px]">workspace_premium</span>
+                            Bán chạy nhất
+                        </h3>
+                        <a th:href="@{/admin/products}" class="text-xs text-primary font-bold hover:underline">Tất cả</a>
+                    </div>
+                    <div class="flex-1 flex flex-col gap-4">
+                        
+                        <!-- Empty state -->
+                        <div th:if="${bestSellers == null or bestSellers.isEmpty()}" class="flex-1 flex flex-col items-center justify-center text-center text-gray-400 py-6">
+                            <span class="material-symbols-outlined text-4xl mb-2">inventory_2</span>
+                            <p class="text-sm">Chưa có dữ liệu sản phẩm</p>
+                        </div>
+
+                        <!-- Render danh sách -->
+                        <div th:each="product : ${bestSellers}" class="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-white/5 rounded-xl transition-colors">
+                            <div class="size-12 rounded-lg bg-gray-100 dark:bg-surface-dark flex items-center justify-center overflow-hidden shrink-0 border border-border-light dark:border-border-dark">
+                                <img th:if="${product.thumbnail != null}" th:src="${product.thumbnail}" class="w-full h-full object-cover" alt="Image">
+                                <span th:unless="${product.thumbnail != null}" class="material-symbols-outlined text-gray-300">image</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <a th:href="@{/admin/products/edit/{id}(id=${product.id})}" class="text-sm font-bold text-gray-900 dark:text-white truncate hover:text-primary block transition-colors" th:text="${product.name}">Sản phẩm</a>
+                                <p class="text-[11px] text-gray-500 font-bold mt-0.5" th:text="${#numbers.formatInteger(product.price, 0, 'COMMA') + 'đ'}">0đ</p>
+                            </div>
+                            <div class="text-right shrink-0 bg-gray-50 dark:bg-[#121212] px-2 py-1 rounded-lg border border-border-light dark:border-border-dark">
+                                <p class="text-sm font-black text-primary" th:text="${product.soldCount}">0</p>
+                                <p class="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Đã bán</p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- BẢNG ĐƠN HÀNG GẦN ĐÂY (Dynamic) -->
+            <!-- ========================================== -->
+            <div class="admin-card overflow-hidden flex flex-col mb-4">
+                <div class="p-6 border-b border-border-light dark:border-border-dark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <h3 class="font-bold uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">history</span>
+                        Đơn hàng gần đây
+                    </h3>
+                    <a th:href="@{/admin/orders}" class="text-xs font-bold text-primary bg-primary/10 px-4 py-2 rounded-lg hover:bg-primary hover:text-white transition-colors">
+                        Xem tất cả
+                    </a>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[800px]">
+                        <thead>
+                            <tr class="bg-gray-50/80 dark:bg-[#121212] border-b border-border-light dark:border-border-dark text-[11px] uppercase tracking-widest text-gray-500 font-bold">
+                                <th class="p-4 pl-6">Mã ĐH</th>
+                                <th class="p-4">Khách hàng</th>
+                                <th class="p-4">Ngày đặt</th>
+                                <th class="p-4 text-right">Tổng tiền</th>
+                                <th class="p-4 text-center">Trạng thái</th>
+                                <th class="p-4 pr-6 text-right">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm divide-y divide-gray-100 dark:divide-border-dark">
+                            
+                            <tr th:if="${recentOrders == null or recentOrders.isEmpty()}">
+                                <td colspan="6" class="p-12 text-center text-gray-400">
+                                    <span class="material-symbols-outlined text-4xl block mb-2">receipt_long</span>
+                                    <p class="text-sm">Chưa có đơn hàng nào</p>
+                                </td>
+                            </tr>
+
+                            <tr th:each="order : ${recentOrders}" class="hover:bg-blue-50/50 dark:hover:bg-white/5 transition-colors group cursor-pointer" th:onclick="'window.location.href=\'/admin/orders/' + ${order.id} + '\''">
+                                <td class="p-4 pl-6">
+                                    <span class="font-black text-primary bg-primary/10 px-2 py-1 rounded-md text-xs tracking-wider" th:text="'#' + ${order.id}">#0</span>
+                                </td>
+                                <td class="p-4">
+                                    <p class="font-bold text-gray-900 dark:text-white truncate" th:text="${order.recipientName}">Khách</p>
+                                </td>
+                                <td class="p-4 text-gray-600 dark:text-gray-400">
+                                    <span class="font-bold" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy')}"></span>
+                                    <span class="text-[11px] ml-1 bg-gray-100 dark:bg-white/10 px-1.5 py-0.5 rounded" th:text="${#temporals.format(order.createdAt, 'HH:mm')}"></span>
+                                </td>
+                                <td class="p-4 font-black text-gray-900 dark:text-white text-right" th:text="${#numbers.formatInteger(order.totalAmount, 0, 'COMMA') + 'đ'}">0đ</td>
+                                
+                                <td class="p-4 text-center">
+                                    <span th:if="${order.orderStatus.name() == 'PENDING'}" class="status-badge bg-amber-50 border border-amber-200/60 text-amber-600">
+                                        <span class="material-symbols-outlined text-[14px]">pending</span> Chờ duyệt
+                                    </span>
+                                    <span th:if="${order.orderStatus.name() == 'CONFIRMED' or order.orderStatus.name() == 'PROCESSING'}" class="status-badge bg-blue-50 border border-blue-200/60 text-blue-600">
+                                        <span class="material-symbols-outlined text-[14px]">check_circle</span> Đã xác nhận
+                                    </span>
+                                    <span th:if="${order.orderStatus.name() == 'SHIPPING'}" class="status-badge bg-indigo-50 border border-indigo-200/60 text-indigo-600">
+                                        <span class="material-symbols-outlined text-[14px]">local_shipping</span> Đang giao
+                                    </span>
+                                    <span th:if="${order.orderStatus.name() == 'DELIVERED'}" class="status-badge bg-emerald-50 border border-emerald-200/60 text-emerald-600">
+                                        <span class="material-symbols-outlined text-[14px]">task_alt</span> Hoàn thành
+                                    </span>
+                                    <span th:if="${order.orderStatus.name() == 'CANCELLED'}" class="status-badge bg-slate-50 border border-slate-200/60 text-slate-500">
+                                        <span class="material-symbols-outlined text-[14px]">cancel</span> Đã hủy
+                                    </span>
+                                    <span th:if="${order.orderStatus.name() == 'RETURNED'}" class="status-badge bg-red-50 border border-red-200/60 text-red-600">
+                                        <span class="material-symbols-outlined text-[14px]">assignment_return</span> Hoàn trả
+                                    </span>
+                                </td>
+
+                                <td class="p-4 pr-6 text-right">
+                                    <a th:href="@{/admin/orders/{id}(id=${order.id})}" class="p-1.5 inline-block text-gray-400 hover:text-primary bg-gray-100 dark:bg-white/5 rounded-lg transition-colors">
+                                        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Import thư viện Chart.js & Code khởi tạo -->
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script th:inline="javascript">
+                document.addEventListener("DOMContentLoaded", function() {
+                    // Dữ liệu mảng động được lấy từ Spring Boot Controller
+                    /*<![CDATA[*/
+                    const rawData = /*[[${chartData}]]*/ [];
+                    const rawLabels = /*[[${chartLabels}]]*/ [];
+                    /*]]>*/
+
+                    const ctx = document.getElementById('revenueChart').getContext('2d');
+                    
+                    // Phát hiện Dark Mode để chỉnh màu chữ / lưới cho biểu đồ
+                    const isDark = document.documentElement.classList.contains('dark') || localStorage.getItem('adminTheme') === 'dark';
+                    const gridColor = isDark ? '#272a33' : '#f3f4f6';
+                    const textColor = isDark ? '#9ca3af' : '#6b7280';
+
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: rawLabels,
+                            datasets: [{
+                                label: 'Doanh thu (VNĐ)',
+                                data: rawData,
+                                backgroundColor: '#d32f2f', 
+                                hoverBackgroundColor: '#b71c1c',
+                                borderRadius: 6,
+                                barPercentage: 0.6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: isDark ? '#1f2937' : '#111827',
+                                    padding: 12,
+                                    titleFont: { size: 14, family: 'Roboto' },
+                                    bodyFont: { size: 14, family: 'Roboto', weight: 'bold' },
+                                    callbacks: {
+                                        label: function(context) {
+                                            let value = context.raw || 0;
+                                            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: gridColor, drawBorder: false },
+                                    ticks: { 
+                                        color: textColor,
+                                        font: { family: 'Roboto', size: 11 },
+                                        callback: function(value) {
+                                            if(value >= 1000000) return (value / 1000000) + 'M';
+                                            if(value >= 1000) return (value / 1000) + 'k';
+                                            return value;
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { 
+                                        color: textColor,
+                                        font: { family: 'Roboto', size: 12, weight: 'bold' }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                });
+            </script>
+</main>
+</body>
+</html>

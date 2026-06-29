@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    
+    <!-- Token bảo mật cho form AJAX -->
+    <meta name="_csrf" th:content="${_csrf.token}" th:if="${_csrf != null}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" th:if="${_csrf != null}"/>
+
+    <title th:text="${title != null ? title + ' | Fahasa Tech' : 'Fahasa Tech - Nhà Sách Trực Tuyến'}">Fahasa Tech</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+    
+    <!-- Fonts - Roboto & Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <!-- SweetAlert2 cho thông báo -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Tailwind Configuration (NGUYÊN BẢN TỪ BẠN) -->
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d32f2f", 
+                        "primary-dark": "#b71c1c",
+                        "primary-light": "#ffcdd2",
+                        "background-light": "#f5f5f5",
+                        "background-dark": "#121212", 
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e1e1e", 
+                        "on-surface-light": "#212121",
+                        "on-surface-dark": "#e0e0e0",
+                    },
+                    fontFamily: { "display": ["Roboto", "sans-serif"] },
+                    boxShadow: {
+                        'material-1': '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)',
+                        'material-2': '0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23)',
+                        'material-3': '0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23)',
+                        'material-4': '0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22)',
+                    }
+                },
+            },
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .material-nav { @apply bg-surface-light/95 dark:bg-surface-dark/95 shadow-material-2 backdrop-blur-md transition-colors duration-300; }
+            .material-card { @apply bg-surface-light dark:bg-surface-dark rounded-2xl shadow-material-1 transition-all duration-300 ease-in-out border border-transparent dark:border-white/5 hover:shadow-material-3 hover:-translate-y-1; }
+            .material-btn { @apply uppercase tracking-wider font-medium shadow-material-1 active:shadow-none hover:shadow-material-2 transition-all duration-200 active:scale-[0.98]; }
+            .hide-scrollbar::-webkit-scrollbar { display: none; }
+            .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        }
+        body { font-family: 'Roboto', sans-serif; }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-on-surface-light dark:text-on-surface-dark transition-colors duration-300 antialiased selection:bg-primary/30 selection:text-primary min-h-screen flex flex-col">
+
+    <!-- 1. NAVIGATION (FLOATING PILL STYLE - NGUYÊN BẢN CỦA BẠN) -->
+    <nav class="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-[1200px]">
+        <div class="material-nav rounded-full px-4 md:px-6 py-2.5 md:py-3 flex items-center justify-between border border-gray-200/50 dark:border-white/10">
+            <div class="flex items-center gap-4 md:gap-6 w-full">
+                <a th:href="@{/}" class="flex items-center gap-3 group shrink-0">
+                    <div class="bg-primary size-9 md:size-10 rounded-full flex items-center justify-center text-white shadow-material-1 group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[20px] md:text-2xl">bolt</span>
+                    </div>
+                    <h1 class="font-bold tracking-tight text-lg md:text-xl hidden lg:block uppercase text-gray-800 dark:text-white" 
+                        th:text="${shopName != null ? shopName : 'FahasaTech'}">Fahasa<span class="text-primary">Tech</span></h1>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium uppercase tracking-wide text-gray-600 dark:text-gray-300 shrink-0">
+                    <a class="hover:text-primary transition-colors relative group py-2" th:href="@{/products(type='BOOK')}">Sách</a>
+					<a class="hover:text-primary transition-colors relative group py-2" th:href="@{/products(type='STATIONERY')}">Văn phòng phẩm</a>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="flex-1 max-w-xl mx-2 md:mx-4 hidden md:block relative">
+                    <form th:action="@{/search}" method="get" class="relative group z-40">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary transition-colors">search</span>
+                        <!-- Đổi tên thành "q" để khớp Controller -->
+                        <input name="q" id="nav-search-input" th:value="${keyword != null ? keyword : param.q}" autocomplete="off" class="w-full bg-gray-100 dark:bg-white/10 border-none rounded-full px-12 py-2.5 text-sm focus:ring-2 focus:ring-primary/40 outline-none transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 shadow-inner" placeholder="Tìm kiếm tri thức..." type="text"/>
+                        <button type="submit" class="hidden"></button>
+                    </form>
+                    <!-- Autocomplete box -->
+                    <div id="nav-search-suggestions" class="absolute left-0 right-0 top-[calc(100%+10px)] bg-surface-light dark:bg-surface-dark rounded-2xl shadow-material-4 border border-gray-100 dark:border-gray-700 overflow-hidden hidden transition-all flex-col max-h-[400px] overflow-y-auto z-50"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-1 md:gap-2 shrink-0 ml-auto">
+                    <button id="theme-toggle" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors text-gray-600 dark:text-gray-300 flex items-center justify-center">
+                        <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                        <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                    </button>
+
+                    <!-- NÚT WISHLIST NẰM ĐÂY -->
+                    <a th:href="@{/wishlist}" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors relative group flex items-center justify-center" title="Sản phẩm yêu thích">
+                        <span class="material-symbols-outlined text-gray-600 dark:text-gray-300">favorite</span>
+                    </a>
+
+                    <!-- NÚT GIỎ HÀNG -->
+                    <a th:href="@{/cart}" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors relative group flex items-center justify-center">
+                        <span class="material-symbols-outlined text-gray-600 dark:text-gray-300">shopping_cart</span>
+                        <span id="cart-badge" class="absolute top-0 right-0 min-w-[16px] h-4 px-1 flex items-center justify-center text-[10px] font-bold bg-primary text-white rounded-full ring-2 ring-white dark:ring-surface-dark" th:classappend="${cartCount == null or cartCount == 0} ? 'hidden' : ''" th:text="${cartCount != null ? cartCount : '0'}"></span>
+                    </a>
+                    
+                    <!-- Auth UI -->
+                    <a th:if="${currentUser == null}" th:href="@{/login}" class="ml-1 md:ml-3 flex items-center gap-1.5 px-3 md:px-4 py-1.5 md:py-2 rounded-full bg-gray-100 dark:bg-white/10 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-primary hover:text-white dark:hover:bg-primary transition-all">
+                        <span class="material-symbols-outlined text-[18px]">account_circle</span>
+                        <span class="hidden md:block">Đăng nhập</span>
+                    </a>
+                    
+                    <div th:if="${currentUser != null}" class="relative group ml-1 md:ml-2">
+                        <div class="flex items-center gap-2 cursor-pointer p-1 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">
+                            <div class="size-8 md:size-9 rounded-full overflow-hidden shadow-material-1 border-2 border-white dark:border-gray-700">
+                                <img alt="Avatar" class="w-full h-full object-cover" 
+                                     th:src="'https://ui-avatars.com/api/?name=' + ${currentUser.name} + '&background=d32f2f&color=fff&bold=true'"/>
+                            </div>
+                        </div>
+                        <div class="absolute right-0 top-full mt-2 w-52 bg-white dark:bg-surface-dark rounded-2xl shadow-material-3 border border-gray-100 dark:border-gray-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+                            <div class="px-5 py-4 bg-gray-50 dark:bg-white/5 border-b border-gray-100 dark:border-gray-700 text-xs">
+                                <p class="text-gray-400 uppercase font-black tracking-widest">Tài khoản</p>
+                                <p class="text-sm font-bold text-gray-900 dark:text-white truncate mt-1" th:text="${currentUser.name}">User</p>
+                            </div>
+                            <div class="p-2 space-y-1">
+                                <a th:if="${currentUser.role.name() == 'ADMIN'}" th:href="@{/admin/dashboard}" class="flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5 rounded-xl transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span> Quản trị
+                                </a>
+                                
+                                <!-- THÊM MENU TRUY CẬP NHANH DÀNH CHO USER -->
+                                <a th:href="@{/profile}" class="flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">person</span> Hồ sơ cá nhân
+                                </a>
+                                <a th:href="@{/profile#orders}" class="flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">receipt_long</span> Đơn hàng của tôi
+                                </a>
+                                <a th:href="@{/profile#addresses}" class="flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">location_on</span> Sổ địa chỉ
+                                </a>
+                                
+                                <!-- Đường kẻ ngang phân cách -->
+                                <div class="my-1 border-t border-gray-100 dark:border-gray-700"></div>
+
+                                <form th:action="@{/logout}" method="post" class="w-full">
+                                    <input type="hidden" th:name="${_csrf != null ? _csrf.parameterName : '_csrf'}" th:value="${_csrf != null ? _csrf.token : ''}" />
+                                    <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl transition-colors">
+                                        <span class="material-symbols-outlined text-[20px]">logout</span> Đăng xuất
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2. MAIN CONTENT -->
+    <div class="pt-28 flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-6">
+        <main layout:fragment="content"></main>
+    </div>
+
+    <!-- 3. FLOATING ACTIONS -->
+    <div class="fixed bottom-6 right-6 z-[60] flex flex-col gap-4 items-end">
+        <button id="scroll-top" class="size-12 bg-white dark:bg-surface-dark text-gray-600 dark:text-white rounded-full shadow-material-2 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-white/10 transition-all opacity-0 translate-y-10 pointer-events-none data-[visible=true]:opacity-100 data-[visible=true]:translate-y-0 data-[visible=true]:pointer-events-auto border border-gray-100 dark:border-gray-800">
+            <span class="material-symbols-outlined">arrow_upward</span>
+        </button>
+
+        <!-- Chat Window -->
+        <div class="hidden absolute bottom-[72px] right-0 w-[calc(100vw-3rem)] md:w-80 bg-white dark:bg-surface-dark rounded-xl shadow-material-4 border border-gray-100 dark:border-gray-700 overflow-hidden flex-col origin-bottom-right transition-all duration-200" id="chat-window">
+            <div class="bg-primary p-4 text-white flex items-center justify-between shadow-sm z-10">
+                <span class="font-bold text-sm">Hỗ trợ trực tuyến</span>
+                <button class="material-symbols-outlined hover:bg-white/20 rounded-full p-1 text-sm" id="close-chat">close</button>
+            </div>
+            <div class="h-64 p-4 bg-gray-50 dark:bg-[#121212] overflow-y-auto text-sm">
+                <div class="bg-white dark:bg-surface-dark p-3 rounded-lg shadow-sm max-w-[85%] text-gray-900 dark:text-white border border-gray-100 dark:border-gray-800">👋 Chào bạn! Bạn cần hỗ trợ gì không?</div>
+            </div>
+        </div>
+
+        <button id="toggle-chat" class="size-14 bg-primary text-white rounded-full shadow-material-3 flex items-center justify-center hover:scale-105 transition-transform active:scale-95">
+            <span class="material-symbols-outlined text-3xl">chat_bubble</span>
+        </button>
+    </div>
+    <!-- 4. FOOTER -->
+    <footer th:fragment="footer" class="bg-white pt-12 pb-6 border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+            <!-- Cột 1: Về chúng tôi -->
+            <div>
+                <a th:href="@{/}" class="flex items-center gap-2 mb-4">
+                    <div class="bg-primary size-8 rounded-lg flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined text-[20px]">bolt</span>
+                    </div>
+                    <h2 class="font-black text-xl uppercase text-primary">Fahasa<span class="text-gray-900">Tech</span></h2>
+                </a>
+                <p class="text-sm text-gray-500 leading-relaxed mb-5">Nhà sách trực tuyến hàng đầu, cung cấp hàng triệu tựa sách chất lượng với dịch vụ giao hàng siêu tốc và giá cả cạnh tranh nhất.</p>
+                <div class="flex items-center gap-3">
+                    <a href="#" class="size-9 rounded-full bg-blue-600 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md font-bold">F</a>
+                    <a href="#" class="size-9 rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md font-bold">In</a>
+                    <a href="#" class="size-9 rounded-full bg-red-600 text-white flex items-center justify-center hover:scale-110 transition-transform shadow-md font-bold">Yt</a>
+                </div>
+            </div>
+
+            <!-- Cột 2: Hỗ trợ khách hàng -->
+            <div>
+                <h3 class="font-black text-gray-900 uppercase tracking-widest mb-5 text-sm">Hỗ trợ khách hàng</h3>
+                <ul class="space-y-3 text-sm font-medium text-gray-500">
+                    <li><a href="#" class="hover:text-primary transition-colors">Chính sách đổi trả - Hoàn tiền</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Chính sách bảo mật thông tin</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Phương thức thanh toán</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Phương thức vận chuyển</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Hướng dẫn mua hàng</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 3: Tài khoản -->
+            <div>
+                <h3 class="font-black text-gray-900 uppercase tracking-widest mb-5 text-sm">Tài khoản của bạn</h3>
+                <ul class="space-y-3 text-sm font-medium text-gray-500">
+                    <li><a th:href="@{/login}" class="hover:text-primary transition-colors">Đăng nhập / Đăng ký</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Lịch sử mua hàng</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Danh sách yêu thích</a></li>
+                    <li><a href="#" class="hover:text-primary transition-colors">Mã giảm giá (Coupon)</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 4: Liên hệ -->
+            <div>
+                <h3 class="font-black text-gray-900 uppercase tracking-widest mb-5 text-sm">Thông tin liên hệ</h3>
+                <ul class="space-y-4 text-sm font-medium text-gray-600">
+                    <li class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-primary shrink-0">location_on</span> 
+                        Số 1 Đinh Tiên Hoàng, Phường Đa Kao, Quận 1, TP. HCM
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-primary shrink-0">call</span> 
+                        <span class="font-bold text-gray-900">1900 1234</span> <span class="text-xs text-gray-400 font-normal">(8:00 - 21:00)</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-[20px] text-primary shrink-0">mail</span> 
+                        contact@fahasatech.vn
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-100 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+			<p class="text-xs font-bold text-gray-400 uppercase tracking-widest" 
+			   th:text="'© 2026 ' + ${shopName} + '. Bản quyền thuộc về Nhóm Phát Triển.'">
+			   © 2026 Tên Cửa Hàng. Bản quyền thuộc về Nhóm Phát Triển.
+			</p>
+            <div class="flex gap-3">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Paypal_2014_logo.png/120px-Paypal_2014_logo.png" class="h-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer" alt="PayPal">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Stripe_Logo%2C_revised_2016.svg/120px-Stripe_Logo%2C_revised_2016.svg.png" class="h-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer" alt="Stripe">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/120px-Mastercard-logo.svg.png" class="h-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all cursor-pointer" alt="MasterCard">
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <script>
+        // Cấu hình SweetAlert mặc định
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'bottom-end',
+            showConfirmButton: false,
+            timer: 2500,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+
+        // 1. LẤY CSRF TOKEN TỪ META TAG
+        function getCsrfConfig() {
+            const token = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
+            const header = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
+            return { token, header };
+        }
+
+        // 2. HÀM THÊM VÀO GIỎ HÀNG BẰNG AJAX
+        async function addToCart(productId, quantity, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const csrf = getCsrfConfig();
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrf.token && csrf.header) {
+                headers[csrf.header] = csrf.token;
+            }
+
+            try {
+                const response = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({ productId: productId, quantity: quantity })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    const badge = document.getElementById('cart-badge');
+                    if (badge) {
+                        badge.textContent = data.cartCount;
+                        badge.classList.remove('hidden');
+                        badge.classList.add('animate-bounce');
+                        setTimeout(() => badge.classList.remove('animate-bounce'), 1000);
+                    }
+                    Toast.fire({ icon: 'success', title: 'Đã thêm vào giỏ hàng' });
+                } else {
+                    Swal.fire('Lỗi', data.message || 'Không thể thêm vào giỏ hàng', 'error');
+                }
+            } catch (error) {
+                console.error('Lỗi khi thêm vào giỏ:', error);
+                Toast.fire({ icon: 'error', title: 'Có lỗi xảy ra, vui lòng thử lại sau.' });
+            }
+        }
+
+        // 3. HÀM MUA NGAY
+        async function buyNow(productId, quantity, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            await addToCart(productId, quantity, null);
+            window.location.href = '/cart'; 
+        }
+
+        // 4. HÀM THÊM VÀO WISHLIST BẰNG AJAX
+        async function addToWishlist(productId, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const csrf = getCsrfConfig();
+            const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (csrf.token && csrf.header) {
+                headers[csrf.header] = csrf.token;
+            }
+
+            try {
+                const response = await fetch('/wishlist/add', {
+                    method: 'POST',
+                    headers: headers,
+                    body: new URLSearchParams({ productId: productId })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    Toast.fire({ icon: 'success', title: 'Đã thêm vào danh sách yêu thích' });
+                } else if (response.status === 401 || data.redirect) {
+                    window.location.href = '/login';
+                } else {
+                    Toast.fire({ icon: 'info', title: data.message || 'Sản phẩm đã có trong yêu thích' });
+                }
+            } catch (error) {
+                console.error('Lỗi khi thêm yêu thích:', error);
+                Toast.fire({ icon: 'error', title: 'Có lỗi xảy ra!' });
+            }
+        }
+
+        // 5. AUTOCOMPLETE TÌM KIẾM
+        function initSearchSuggest(inputId, suggestBoxId) {
+            const searchInput = document.getElementById(inputId);
+            const suggestBox = document.getElementById(suggestBoxId);
+            if (!searchInput || !suggestBox) return;
+
+            let debounceTimer;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                const query = this.value.trim();
+                if (query.length < 2) { suggestBox.classList.add('hidden'); return; }
+
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`/api/search/suggest?q=${encodeURIComponent(query)}`);
+                        if (res.ok) {
+                            const products = await res.json();
+                            if (products.length === 0) {
+                                suggestBox.innerHTML = `<div class="p-4 text-center text-sm text-gray-500 font-medium">Không tìm thấy "${query}"</div>`;
+                            } else {
+                                let html = '';
+                                products.forEach(p => {
+                                    const price = new Intl.NumberFormat('vi-VN').format(p.price) + 'đ';
+                                    html += `
+                                        <a href="/product/${p.slug}" class="flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 dark:border-gray-800 last:border-0">
+                                            <img src="${p.thumbnail}" class="w-10 h-14 object-cover rounded shadow-sm border border-gray-200 dark:border-gray-700" alt="${p.name}">
+                                            <div class="flex-1 min-w-0">
+                                                <h4 class="text-sm font-bold text-gray-900 dark:text-white truncate group-hover:text-primary">${p.name}</h4>
+                                                <p class="text-primary font-black text-xs mt-0.5">${price}</p>
+                                            </div>
+                                        </a>
+                                    `;
+                                });
+                                html += `<a href="/search?q=${encodeURIComponent(query)}" class="block w-full text-center py-3 bg-gray-50 dark:bg-[#121212] text-primary text-xs font-bold uppercase tracking-widest hover:bg-gray-100 dark:hover:bg-white/5 transition-colors">Xem tất cả kết quả</a>`;
+                                suggestBox.innerHTML = html;
+                            }
+                            suggestBox.classList.remove('hidden'); suggestBox.classList.add('flex');
+                        }
+                    } catch (e) {}
+                }, 300); 
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!searchInput.contains(e.target) && !suggestBox.contains(e.target)) suggestBox.classList.add('hidden');
+            });
+        }
+
+        // 6. XỬ LÝ NÚT CUỘN LÊN ĐẦU TRANG & CỬA SỔ CHAT
+        function initFloatingActions() {
+            // Scroll to top
+            const scrollTopBtn = document.getElementById('scroll-top');
+            if (scrollTopBtn) {
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 300) {
+                        scrollTopBtn.setAttribute('data-visible', 'true');
+                    } else {
+                        scrollTopBtn.setAttribute('data-visible', 'false');
+                    }
+                });
+
+                scrollTopBtn.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+
+            // Chat Window Toggle
+            const chatWindow = document.getElementById('chat-window');
+            const toggleChatBtn = document.getElementById('toggle-chat');
+            const closeChatBtn = document.getElementById('close-chat');
+
+            if (toggleChatBtn && chatWindow) {
+                toggleChatBtn.addEventListener('click', () => {
+                    if (chatWindow.classList.contains('hidden')) {
+                        chatWindow.classList.remove('hidden');
+                        chatWindow.classList.add('flex');
+                    } else {
+                        chatWindow.classList.add('hidden');
+                        chatWindow.classList.remove('flex');
+                    }
+                });
+            }
+
+            if (closeChatBtn && chatWindow) {
+                closeChatBtn.addEventListener('click', () => {
+                    chatWindow.classList.add('hidden');
+                    chatWindow.classList.remove('flex');
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initSearchSuggest('nav-search-input', 'nav-search-suggestions');
+            initFloatingActions(); // Kích hoạt sự kiện cho nút mũi tên và chat
+        });
+    </script>
+    
+    <th:block layout:fragment="scripts"></th:block>
+</body>
+</html>

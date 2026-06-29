@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{admin/layouts/layout.html}" th:with="title='Thêm/Sửa Đối tác'">
+<head><title>Form Nhà Cung Cấp</title></head>
+<body>
+<main layout:fragment="content" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-background-light dark:bg-background-dark">
+    <form th:action="@{/admin/suppliers/save}" th:object="${supplier}" method="post" class="max-w-3xl mx-auto space-y-6">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" th:if="${_csrf != null}"/>
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-black uppercase text-gray-900 dark:text-white" th:text="*{id != null} ? 'Cập nhật đối tác' : 'Thêm đối tác mới'"></h2>
+            <button type="submit" class="bg-primary hover:bg-primary-dark transition-colors text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 shadow-sm"><span class="material-symbols-outlined">save</span> Lưu lại</button>
+        </div>
+
+        <div class="admin-card p-6 space-y-5">
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Ô NHẬP MÃ CODE NẰM Ở ĐÂY -->
+                <div class="md:col-span-1">
+                    <label class="text-sm font-semibold">Mã đối tác <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{code}" required placeholder="VD: SUP-01" class="w-full rounded-xl bg-gray-50 dark:bg-surface-dark border border-border-light dark:border-border-dark p-3 mt-1 font-mono uppercase"/>
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="text-sm font-semibold">Tên Nhà cung cấp / Công ty <span class="text-red-500">*</span></label>
+                    <input type="text" th:field="*{name}" required placeholder="VD: Nhà xuất bản Kim Đồng" class="w-full rounded-xl bg-gray-50 dark:bg-surface-dark border border-border-light dark:border-border-dark p-3 mt-1"/>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm font-semibold">Số điện thoại</label>
+                    <input type="text" th:field="*{phone}" placeholder="VD: 09xx xxx xxx" class="w-full rounded-xl bg-gray-50 dark:bg-surface-dark border border-border-light dark:border-border-dark p-3 mt-1"/>
+                </div>
+                <div>
+                    <label class="text-sm font-semibold">Email liên hệ</label>
+                    <input type="email" th:field="*{email}" placeholder="contact@company.com" class="w-full rounded-xl bg-gray-50 dark:bg-surface-dark border border-border-light dark:border-border-dark p-3 mt-1"/>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-sm font-semibold">Địa chỉ kho/Văn phòng</label>
+                <textarea th:field="*{address}" rows="3" placeholder="Địa chỉ chi tiết..." class="w-full rounded-xl bg-gray-50 dark:bg-surface-dark border border-border-light dark:border-border-dark p-3 mt-1 resize-none"></textarea>
+            </div>
+            
+            <div class="pt-2 border-t border-border-light dark:border-border-dark">
+                <label class="flex items-center gap-2 cursor-pointer font-bold text-sm text-gray-700 dark:text-gray-300">
+                    <input type="checkbox" th:field="*{isActive}" class="rounded text-primary focus:ring-primary size-4"/> 
+                    Trạng thái hoạt động (Cho phép nhập hàng từ nhà cung cấp này)
+                </label>
+            </div>
+        </div>
+    </form>
+</main>
+</body>
+</html>

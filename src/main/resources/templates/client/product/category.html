@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <!-- Đổi Title linh hoạt dựa trên Type -->
+    <title th:text="${param.type != null ? (param.type[0] == 'BOOK' ? 'Sách' : (param.type[0] == 'STATIONERY' ? 'Văn phòng phẩm' : 'Sản phẩm')) : (currentCategory != null ? currentCategory.name : 'Tất cả sản phẩm')} + ' | Fahasa Tech'"></title>
+</head>
+<body>
+
+<main layout:fragment="content" class="pb-16 pt-4">
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .checkbox-material { @apply rounded border-gray-300 dark:border-gray-700 text-primary focus:ring-primary/20 bg-transparent size-4 transition-colors cursor-pointer; }
+            .radio-material { @apply rounded-full border-gray-300 dark:border-gray-700 text-primary focus:ring-primary/20 bg-transparent size-4 transition-colors cursor-pointer; }
+        }
+    </style>
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-6 border-b border-gray-200 dark:border-gray-700">
+        <div>
+            <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest opacity-60 mb-3 text-gray-500">
+                <a th:href="@{/}" class="hover:text-primary transition-colors">Trang chủ</a>
+                <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                <!-- Đổi Breadcrumb linh hoạt -->
+                <span class="text-gray-900 dark:text-white" 
+                      th:text="${param.type != null ? (param.type[0] == 'BOOK' ? 'Sách' : (param.type[0] == 'STATIONERY' ? 'Văn phòng phẩm' : 'Sản phẩm')) : (currentCategory != null ? currentCategory.name : 'Tất cả')}">Sách</span>
+            </nav>
+            <h1 class="text-3xl md:text-4xl font-black uppercase tracking-tight text-gray-900 dark:text-white" 
+                th:text="${param.type != null ? (param.type[0] == 'BOOK' ? 'Sách' : (param.type[0] == 'STATIONERY' ? 'Văn phòng phẩm' : 'Sản phẩm')) : (currentCategory != null ? currentCategory.name : 'Tất cả Sản phẩm')}">Tất cả Sản phẩm</h1>
+            <p class="text-sm text-gray-500 mt-2" th:text="'Hiển thị ' + ${productPage.numberOfElements} + ' / ' + ${productPage.totalElements} + ' sản phẩm'"></p>
+        </div>
+        
+        <!-- Sắp xếp -->
+        <div class="flex items-center gap-3 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Sắp xếp:</span>
+            <div class="relative">
+                <select onchange="handleSortChange(this.value)" class="appearance-none bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-lg px-4 py-2 pr-10 text-sm font-bold text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-sm cursor-pointer">
+                    <option value="newest" th:selected="${activeSort == 'newest'}">Mới nhất</option>
+                    <option value="priceAsc" th:selected="${activeSort == 'priceAsc'}">Giá tăng dần</option>
+                    <option value="priceDesc" th:selected="${activeSort == 'priceDesc'}">Giá giảm dần</option>
+                    <option value="sold" th:selected="${activeSort == 'sold'}">Bán chạy</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">unfold_more</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        
+        <!-- CỘT TRÁI: BỘ LỌC (SIDEBAR) -->
+        <aside class="lg:col-span-1 material-card p-6 bg-surface-light dark:bg-surface-dark sticky top-28 hidden lg:block">
+            
+            <form id="filterForm" th:action="@{/products}" method="get">
+                <!-- Giữ lại các tham số hiện tại (Tìm kiếm, Kiểu sản phẩm, Sắp xếp) -->
+                <input type="hidden" name="q" th:if="${param.q != null}" th:value="${param.q}">
+                <input type="hidden" name="type" th:if="${param.type != null}" th:value="${param.type}">
+                <input type="hidden" name="sort" id="hiddenSort" th:value="${activeSort}">
+                <input type="hidden" name="category" id="hiddenCategory" th:value="${selectedCategoryId}">
+
+                <!-- Lọc Theo Cấp Danh Mục -->
+                <div class="pb-6 border-b border-gray-100 dark:border-gray-800 mb-6">
+                    <h3 class="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-4">Danh mục</h3>
+                    <ul class="space-y-3 text-sm font-medium">
+                        <li>
+                            <button type="button" onclick="setCategoryAndSubmit('')" th:classappend="${selectedCategoryId == null} ? 'text-primary font-bold' : 'text-gray-600 dark:text-gray-300'" class="w-full flex items-center justify-between hover:text-primary transition-colors text-left">
+                                <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">auto_awesome_mosaic</span> Tất cả sản phẩm</span>
+                            </button>
+                        </li>
+                        
+                        <!-- Đã thêm class category-item và thuộc tính data-name để JS hỗ trợ ẩn/hiện thông minh -->
+                        <li th:each="cat : ${categories}" class="category-item animate-[fadeIn_0.3s_ease-out]" th:data-name="${cat.name}">
+                            <button type="button" th:onclick="'setCategoryAndSubmit(' + ${cat.id} + ')'" th:classappend="${selectedCategoryId == cat.id} ? 'text-primary font-bold' : 'text-gray-600 dark:text-gray-300'" class="w-full flex items-center justify-between hover:text-primary transition-colors text-left">
+                                <span class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-[18px]" th:text="${cat.icon != null and cat.icon != '' ? cat.icon : 'category'}">category</span> 
+                                    <span th:text="${cat.name}">Tên danh mục</span>
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Lọc Theo Giá -->
+                <div class="pb-6 border-b border-gray-100 dark:border-gray-800 mb-6">
+                    <h3 class="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-4">Khoảng giá</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="priceRange" value="" th:checked="${param.priceRange == null or param.priceRange[0] == ''}" class="radio-material">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">Tất cả giá</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="priceRange" value="under50" th:checked="${param.priceRange != null and param.priceRange[0] == 'under50'}" class="radio-material">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">Dưới 50.000đ</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="priceRange" value="50to150" th:checked="${param.priceRange != null and param.priceRange[0] == '50to150'}" class="radio-material">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">50.000đ - 150.000đ</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="priceRange" value="over150" th:checked="${param.priceRange != null and param.priceRange[0] == 'over150'}" class="radio-material">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">Trên 150.000đ</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Lọc Theo Đánh giá -->
+                <div>
+                    <h3 class="text-[11px] font-black uppercase tracking-widest text-gray-400 mb-4">Đánh giá</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="rating" value="" th:checked="${param.rating == null or param.rating[0] == ''}" class="radio-material">
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-300 group-hover:text-primary">Tất cả sao</span>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="rating" value="5" th:checked="${param.rating != null and param.rating[0] == '5'}" class="radio-material">
+                            <div class="flex items-center text-yellow-400 text-sm gap-0.5">
+                                <span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span>
+                                <span class="text-gray-600 dark:text-gray-300 ml-1 font-medium group-hover:text-primary">từ 5 sao</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer group">
+                            <input type="radio" name="rating" value="4" th:checked="${param.rating != null and param.rating[0] == '4'}" class="radio-material">
+                            <div class="flex items-center text-yellow-400 text-sm gap-0.5">
+                                <span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined fill-1">star</span><span class="material-symbols-outlined text-gray-300">star</span>
+                                <span class="text-gray-600 dark:text-gray-300 ml-1 font-medium group-hover:text-primary">từ 4 sao</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full mt-6 material-btn bg-gray-900 dark:bg-white text-white dark:text-gray-900 py-3 rounded-lg text-sm font-bold transition-colors shadow-sm">Áp dụng lọc</button>
+            </form>
+        </aside>
+
+        <!-- CỘT PHẢI: DANH SÁCH SẢN PHẨM -->
+        <section class="lg:col-span-3">
+            
+            <div th:if="${productPage.content.isEmpty()}" class="material-card p-12 text-center bg-surface-light dark:bg-surface-dark mt-4">
+                <span class="material-symbols-outlined text-7xl text-gray-300 mb-4">search_off</span>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Không tìm thấy sản phẩm nào</h3>
+                <p class="text-sm text-gray-500 mb-6">Vui lòng thử chọn danh mục khác hoặc bỏ bớt bộ lọc.</p>
+                <a th:href="@{/products(type=${param.type})}" class="px-5 py-2.5 rounded-xl text-sm font-bold text-primary bg-primary/10 hover:bg-primary hover:text-white transition-colors">Xóa toàn bộ bộ lọc</a>
+            </div>
+
+            <!-- Card sản phẩm -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+                <div th:each="prod : ${productPage.content}" class="material-card group flex flex-col h-full overflow-hidden hover:-translate-y-2 cursor-pointer relative" 
+                     th:data-url="@{/product/{slug}(slug=${prod.slug})}" 
+                     onclick="window.location.href=this.getAttribute('data-url')">
+                     
+                    <!-- Ảnh & Buttons ẩn -->
+                    <div class="relative aspect-[3/4] bg-gray-100 dark:bg-white/5 overflow-hidden p-4 flex items-center justify-center">
+                        <img th:if="${prod.thumbnail != null}" th:src="${prod.thumbnail}" alt="Product" class="w-full h-full object-contain shadow-md group-hover:scale-105 transition-transform duration-300"/>
+                        <span th:unless="${prod.thumbnail != null}" class="material-symbols-outlined text-4xl text-gray-300">menu_book</span>
+                        
+                        <button th:data-id="${prod.id}" onclick="addToWishlist(this.getAttribute('data-id'), event)"
+                                class="absolute top-3 left-3 bg-white/80 dark:bg-black/50 backdrop-blur text-gray-500 hover:text-primary dark:text-gray-300 dark:hover:text-primary size-8 rounded-full shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 z-10">
+                            <span class="material-symbols-outlined text-[18px]">favorite</span>
+                        </button>
+
+                        <button th:data-id="${prod.id}" onclick="addToCart(this.getAttribute('data-id'), 1, event)"
+                                class="absolute bottom-3 right-3 bg-white dark:bg-primary text-gray-800 dark:text-white size-10 rounded-full shadow-material-2 flex items-center justify-center scale-0 group-hover:scale-100 transition-transform duration-200 hover:bg-gray-100 z-10">
+                            <span class="material-symbols-outlined text-xl">add_shopping_cart</span>
+                        </button>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="p-4 flex flex-col flex-1 bg-white dark:bg-surface-dark relative z-10">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1" th:text="${prod.categoryName != null ? prod.categoryName : 'Khác'}">Danh mục</p>
+                        <h4 class="font-medium text-sm md:text-base text-gray-900 dark:text-white line-clamp-2 mb-2 group-hover:text-primary transition-colors" th:text="${prod.name}">Tên sản phẩm</h4>
+                        <div class="mt-auto flex items-center justify-between">
+                            <p class="text-primary font-bold text-base md:text-lg" th:text="${#numbers.formatInteger(prod.price, 0, 'COMMA')} + 'đ'">0đ</p>
+                            <div class="flex items-center gap-0.5 text-yellow-500">
+                                <span class="material-symbols-outlined text-sm fill-1">star</span>
+                                <span class="text-xs font-bold text-gray-500" th:text="${prod.averageRating != null ? prod.averageRating : '0.0'}">5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phân trang (Pagination) đảm bảo giữ nguyên tất cả Query Params -->
+            <div th:if="${productPage.totalPages > 1}" class="flex justify-center items-center gap-2 mt-12">
+                <a th:if="${productPage.hasPrevious()}" 
+                   th:href="@{/products(page=${productPage.number - 1}, category=${selectedCategoryId}, type=${param.type}, q=${param.q}, sort=${activeSort}, priceRange=${param.priceRange}, rating=${param.rating})}" 
+                   class="size-10 rounded-xl border border-gray-200 dark:border-gray-800 flex items-center justify-center hover:border-primary text-gray-400 hover:text-primary transition-all">
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </a>
+
+                <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar max-w-[200px] sm:max-w-none">
+                    <th:block th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}">
+                        <a th:href="@{/products(page=${i}, category=${selectedCategoryId}, type=${param.type}, q=${param.q}, sort=${activeSort}, priceRange=${param.priceRange}, rating=${param.rating})}" 
+                           th:text="${i + 1}"
+                           th:class="${i == productPage.number} ? 'size-10 rounded-xl bg-primary text-white flex items-center justify-center font-black text-xs shadow-lg shadow-primary/30 shrink-0' : 'size-10 rounded-xl bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 flex items-center justify-center font-bold text-xs text-gray-500 hover:border-primary transition-all shrink-0'">
+                        </a>
+                    </th:block>
+                </div>
+
+                <a th:if="${productPage.hasNext()}" 
+                   th:href="@{/products(page=${productPage.number + 1}, category=${selectedCategoryId}, type=${param.type}, q=${param.q}, sort=${activeSort}, priceRange=${param.priceRange}, rating=${param.rating})}" 
+                   class="size-10 rounded-xl border border-gray-200 dark:border-gray-800 flex items-center justify-center hover:border-primary text-gray-400 hover:text-primary transition-all">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </a>
+            </div>
+            
+        </section>
+    </div>
+</main>
+
+<th:block layout:fragment="scripts">
+    <script>
+        function handleSortChange(sortValue) {
+            document.getElementById('hiddenSort').value = sortValue;
+            document.getElementById('filterForm').submit();
+        }
+
+        function setCategoryAndSubmit(categoryId) {
+            document.getElementById('hiddenCategory').value = categoryId;
+            document.getElementById('filterForm').submit();
+        }
+
+        // ========================================================
+        // ĐÃ NÂNG CẤP LOGIC LỌC DANH MỤC THÔNG MINH BẰNG JAVASCRIPT
+        // Bổ sung các từ khóa mở rộng (Kinh tế, Lịch sử, Ba lô, v.v...)
+        // ========================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentType = urlParams.get('type');
+            
+            if (currentType) {
+                const categoryItems = document.querySelectorAll('.category-item');
+                
+                // Từ khóa dành cho Sách
+                const bookKeywords = ['sách', 'truyện', 'tiểu thuyết', 'kỹ năng', 'kinh tế', 'văn học', 'giáo khoa', 'tâm lý', 'lịch sử', 'thiếu nhi', 'manga', 'comic', 'từ điển', 'ngoại ngữ', 'chuyên ngành', 'đời sống'];
+                
+                // Từ khóa dành cho Văn phòng phẩm / Phụ kiện
+                const stationeryKeywords = ['văn phòng phẩm', 'dụng cụ', 'bút', 'thước', 'tập', 'vở', 'giấy', 'balo', 'cặp', 'máy tính', 'đồ chơi', 'họa cụ', 'quà tặng', 'phụ kiện', 'sổ', 'bảng'];
+
+                categoryItems.forEach(item => {
+                    const catName = item.getAttribute('data-name').toLowerCase();
+                    
+                    let isBookCat = bookKeywords.some(kw => catName.includes(kw));
+                    let isStationeryCat = stationeryKeywords.some(kw => catName.includes(kw));
+
+                    // Nếu đang xem Sách, Ẩn các danh mục Văn phòng phẩm (mà không phải là sách)
+                    if (currentType === 'BOOK' && isStationeryCat && !isBookCat) {
+                        item.style.display = 'none';
+                    }
+                    
+                    // Nếu đang xem Văn phòng phẩm/Đồ chơi, Ẩn các danh mục Sách
+                    if ((currentType === 'STATIONERY' || currentType === 'TOY' || currentType === 'ACCESSORY') && isBookCat && !isStationeryCat) {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</th:block>
+
+</body>
+</html>

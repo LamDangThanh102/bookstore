@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/layouts/layout}">
+<head>
+    <title th:text="'Tìm kiếm: ' + ${keyword} + ' | Fahasa Tech'">Tìm kiếm</title>
+</head>
+<body>
+
+<main layout:fragment="content" class="w-full pt-4 pb-16">
+  
+  <!-- Hero Section -->
+        <section class="px-4 md:px-6 max-w-[1400px] mx-auto mb-20">
+            <div class="material-card relative rounded-[2rem] md:rounded-[3rem] overflow-hidden min-h-[450px] md:min-h-[550px] flex items-center p-8 md:p-16 lg:p-24 group border-none shadow-material-2">
+                <img alt="Modern Library Background" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-out" src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=1600"/>
+                
+                <!-- Gradient Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/70 to-transparent dark:from-[#121212]/95 dark:via-[#121212]/80 z-0"></div>
+                
+                <div class="relative z-10 max-w-2xl space-y-6">
+                    <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-500 mb-6">
+                        <a class="hover:text-primary transition-colors flex items-center" href="index.html">Trang chủ <span class="material-symbols-outlined text-sm mx-1">chevron_right</span></a>
+                        <span class="text-primary font-bold">Về chúng tôi</span>
+                    </nav>
+                    <h2 class="text-5xl md:text-7xl font-black leading-[1.1] tracking-tight uppercase text-gray-900 dark:text-white drop-shadow-md">
+                        Lan Tỏa Tri Thức <br/><span class="text-primary">Qua Công Nghệ</span>
+                    </h2>
+                    <p class="text-lg md:text-xl text-gray-700 dark:text-gray-300 font-medium max-w-lg leading-relaxed drop-shadow-sm">
+                        Fahasa Tech kiến tạo hệ sinh thái tri thức số, mang lại trải nghiệm đọc sách hiện đại và tinh tế nhất cho người Việt.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mission & Vision -->
+        <section class="mb-24 px-4 md:px-6 max-w-[1200px] mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                
+                <div class="material-card p-8 md:p-12 flex flex-col items-start group hover:-translate-y-2 transition-all">
+                    <div class="size-16 bg-primary-light/30 text-primary rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-4xl">lightbulb</span>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tight mb-4 text-gray-900 dark:text-white">Sứ Mệnh</h3>
+                    <p class="text-base leading-relaxed text-gray-600 dark:text-gray-400">
+                        Chúng tôi cam kết số hóa tri thức, làm cho việc tiếp cận giáo dục và văn hóa trở nên dễ dàng, hấp dẫn hơn thông qua những giải pháp công nghệ tiên phong. Mỗi sản phẩm là một nhịp cầu nối liền truyền thống và tương lai.
+                    </p>
+                </div>
+                
+                <div class="material-card p-8 md:p-12 flex flex-col items-start group hover:-translate-y-2 transition-all">
+                    <div class="size-16 bg-primary-light/30 text-primary rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-4xl">visibility</span>
+                    </div>
+                    <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tight mb-4 text-gray-900 dark:text-white">Tầm Nhìn</h3>
+                    <p class="text-base leading-relaxed text-gray-600 dark:text-gray-400">
+                        Trở thành nền tảng tri thức công nghệ hàng đầu khu vực, nơi không chỉ cung cấp sách mà còn là cộng đồng sáng tạo, học tập không giới hạn cho thế hệ Gen Z và Alpha, kết nối tri thức với những con người tương lai.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section class="py-24 bg-surface-light dark:bg-surface-dark border-y border-gray-200 dark:border-gray-700 shadow-sm relative overflow-hidden mb-24">
+            <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] pointer-events-none"></div>
+            
+            <div class="max-w-[1200px] mx-auto px-4 md:px-6 relative z-10">
+                <div class="text-center mb-20">
+                    <span class="text-primary font-bold tracking-widest text-xs uppercase mb-3 block">Hành trình của chúng tôi</span>
+                    <h3 class="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight uppercase text-gray-900 dark:text-white">Cột Mốc Lịch Sử</h3>
+                    <div class="w-16 h-1 bg-primary rounded-full mx-auto mt-6"></div>
+                </div>
+                
+                <!-- Timeline container -->
+                <div class="relative max-w-4xl mx-auto">
+                    <!-- Line Vertical -->
+                    <div class="absolute left-[20px] md:left-1/2 top-0 bottom-0 w-1 timeline-line -translate-x-1/2 rounded-full"></div>
+                    
+                    <div class="space-y-12 md:space-y-20 relative">
+                        
+                        <!-- Item 1 -->
+                        <div class="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-0 group">
+                            <div class="md:w-1/2 pl-14 md:pl-0 md:pr-12 md:text-right">
+                                <span class="text-primary font-black text-3xl md:text-4xl mb-2 block tracking-tight">2020</span>
+                                <h4 class="font-bold text-xl mb-2 text-gray-900 dark:text-white group-hover:text-primary transition-colors">Khởi Đầu Ý Tưởng</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Fahasa Tech được ấp ủ từ mong muốn kết hợp văn hóa đọc truyền thống với sức mạnh và sự tiện lợi của nền tảng số hiện đại.</p>
+                            </div>
+                            <div class="absolute left-[20px] md:left-1/2 size-5 rounded-full bg-primary border-4 border-white dark:border-surface-dark -translate-x-1/2 z-10 shadow-material-2 group-hover:scale-125 transition-transform"></div>
+                            <div class="md:w-1/2 md:pl-12 hidden md:block"></div>
+                        </div>
+
+                        <!-- Item 2 -->
+                        <div class="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-0 group">
+                            <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+                            <div class="absolute left-[20px] md:left-1/2 size-5 rounded-full bg-gray-300 dark:bg-gray-600 border-4 border-white dark:border-surface-dark -translate-x-1/2 z-10 shadow-sm group-hover:bg-primary group-hover:border-white dark:group-hover:border-surface-dark group-hover:scale-125 transition-all"></div>
+                            <div class="md:w-1/2 pl-14 md:pl-12">
+                                <span class="text-primary font-black text-3xl md:text-4xl mb-2 block tracking-tight">2021</span>
+                                <h4 class="font-bold text-xl mb-2 text-gray-900 dark:text-white group-hover:text-primary transition-colors">Ra Mắt Nền Tảng Beta</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Chính thức giới thiệu giao diện đọc tối giản đầu tiên, thu hút được hơn 100.000 người dùng tích cực chỉ trong tháng đầu tiên.</p>
+                            </div>
+                        </div>
+
+                        <!-- Item 3 -->
+                        <div class="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-0 group">
+                            <div class="md:w-1/2 pl-14 md:pl-0 md:pr-12 md:text-right">
+                                <span class="text-primary font-black text-3xl md:text-4xl mb-2 block tracking-tight">2023</span>
+                                <h4 class="font-bold text-xl mb-2 text-gray-900 dark:text-white group-hover:text-primary transition-colors">Hệ Sinh Thái Toàn Diện</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Mở rộng mô hình sang mảng thiết bị đọc thông minh (E-reader) và tích hợp AI thông minh vào hệ thống gợi ý tri thức cá nhân hóa.</p>
+                            </div>
+                            <div class="absolute left-[20px] md:left-1/2 size-5 rounded-full bg-gray-300 dark:bg-gray-600 border-4 border-white dark:border-surface-dark -translate-x-1/2 z-10 shadow-sm group-hover:bg-primary group-hover:border-white dark:group-hover:border-surface-dark group-hover:scale-125 transition-all"></div>
+                            <div class="md:w-1/2 md:pl-12 hidden md:block"></div>
+                        </div>
+
+                        <!-- Item 4 -->
+                        <div class="flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-0 group">
+                            <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+                            <div class="absolute left-[20px] md:left-1/2 size-5 rounded-full bg-primary border-4 border-white dark:border-surface-dark -translate-x-1/2 z-10 shadow-material-2 group-hover:scale-125 transition-transform"></div>
+                            <div class="md:w-1/2 pl-14 md:pl-12">
+                                <span class="text-primary font-black text-3xl md:text-4xl mb-2 block tracking-tight">2024</span>
+                                <h4 class="font-bold text-xl mb-2 text-gray-900 dark:text-white group-hover:text-primary transition-colors">Vươn Tầm Quốc Tế</h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">Trở thành đối tác phân phối sách điện tử và sách giấy chiến lược của nhiều nhà xuất bản công nghệ hàng đầu thế giới.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section class="px-4 md:px-6 max-w-[1200px] mx-auto">
+            <div class="flex flex-col items-center mb-16 text-center">
+                <span class="text-primary font-bold tracking-widest text-xs uppercase mb-3">Những người dẫn dắt</span>
+                <h3 class="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight uppercase mb-4 text-gray-900 dark:text-white">Đội Ngũ Lãnh Đạo</h3>
+                <div class="w-16 h-1 bg-primary rounded-full"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-8">
+                <!-- Member 1 -->
+                <div class="material-card p-6 flex flex-col items-center text-center group hover:-translate-y-2 cursor-pointer">
+                    <div class="size-36 md:size-44 mx-auto mb-6 rounded-full overflow-hidden border-[4px] border-transparent group-hover:border-primary transition-all duration-300 p-1 shadow-sm group-hover:shadow-material-2">
+                        <img alt="Team Member 1" class="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-500" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=400"/>
+                    </div>
+                    <h4 class="text-lg font-bold uppercase tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">Nguyễn Thành Trung</h4>
+                    <p class="text-primary text-[10px] font-bold uppercase tracking-widest mt-2 bg-primary/10 px-3 py-1 rounded-full">Founder &amp; CEO</p>
+                </div>
+                
+                <!-- Member 2 -->
+                <div class="material-card p-6 flex flex-col items-center text-center group hover:-translate-y-2 cursor-pointer">
+                    <div class="size-36 md:size-44 mx-auto mb-6 rounded-full overflow-hidden border-[4px] border-transparent group-hover:border-primary transition-all duration-300 p-1 shadow-sm group-hover:shadow-material-2">
+                        <img alt="Team Member 2" class="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-500" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=400"/>
+                    </div>
+                    <h4 class="text-lg font-bold uppercase tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">Lê Minh Anh</h4>
+                    <p class="text-primary text-[10px] font-bold uppercase tracking-widest mt-2 bg-primary/10 px-3 py-1 rounded-full">Chief Design Officer</p>
+                </div>
+
+                <!-- Member 3 -->
+                <div class="material-card p-6 flex flex-col items-center text-center group hover:-translate-y-2 cursor-pointer">
+                    <div class="size-36 md:size-44 mx-auto mb-6 rounded-full overflow-hidden border-[4px] border-transparent group-hover:border-primary transition-all duration-300 p-1 shadow-sm group-hover:shadow-material-2">
+                        <img alt="Team Member 3" class="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-500" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=400"/>
+                    </div>
+                    <h4 class="text-lg font-bold uppercase tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">Trần Hoàng Nam</h4>
+                    <p class="text-primary text-[10px] font-bold uppercase tracking-widest mt-2 bg-primary/10 px-3 py-1 rounded-full">CTO</p>
+                </div>
+
+                <!-- Member 4 -->
+                <div class="material-card p-6 flex flex-col items-center text-center group hover:-translate-y-2 cursor-pointer">
+                    <div class="size-36 md:size-44 mx-auto mb-6 rounded-full overflow-hidden border-[4px] border-transparent group-hover:border-primary transition-all duration-300 p-1 shadow-sm group-hover:shadow-material-2">
+                        <img alt="Team Member 4" class="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-500" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=400"/>
+                    </div>
+                    <h4 class="text-lg font-bold uppercase tracking-tight text-gray-900 dark:text-white group-hover:text-primary transition-colors">Phạm Tuyết Mai</h4>
+                    <p class="text-primary text-[10px] font-bold uppercase tracking-widest mt-2 bg-primary/10 px-3 py-1 rounded-full">Head of Partnerships</p>
+                </div>
+            </div>
+        </section>
+  
+</main>
+</body>
+</html>

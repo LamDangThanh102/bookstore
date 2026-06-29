@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html class="light" lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Đăng ký tài khoản | Fahasa Tech</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#d32f2f",
+                        "primary-light": "#ffcdd2",
+                        "background-light": "#f5f5f5",
+                        "background-dark": "#121212",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e1e1e",
+                        "on-surface-light": "#212121",
+                        "on-surface-dark": "#e0e0e0",
+                    },
+                    fontFamily: { "display": ["Roboto", "sans-serif"] },
+                    boxShadow: {
+                        'material-1': '0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)',
+                        'material-2': '0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23)',
+                        'material-3': '0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23)',
+                        'material-4': '0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22)',
+                    }
+                },
+            },
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .material-nav { @apply bg-surface-light dark:bg-surface-dark shadow-material-2 transition-colors duration-300; }
+            .material-card { @apply bg-surface-light dark:bg-surface-dark rounded-xl shadow-material-1 transition-all duration-300 ease-in-out border border-transparent dark:border-white/5; }
+            .material-btn { @apply uppercase tracking-wider font-medium shadow-material-1 active:shadow-none hover:shadow-material-2 transition-all duration-200 active:scale-[0.98]; }
+            .input-material { @apply w-full bg-gray-50 dark:bg-white/5 border border-gray-300 dark:border-gray-700 rounded px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white; }
+            .input-error { @apply border-red-400 focus:border-red-400 focus:ring-red-200; }
+            .bg-bookshelf { background-image: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&q=80&w=1000'); background-size: cover; background-position: center; }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-on-surface-light dark:text-on-surface-dark transition-colors duration-300 flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50">
+        <div class="material-nav w-full px-4 md:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-6 max-w-[1400px] w-full mx-auto">
+                <a th:href="@{/}" class="flex items-center gap-3 group">
+                    <div class="bg-primary size-10 rounded-full flex items-center justify-center text-white shadow-material-1">
+                        <span class="material-symbols-outlined text-2xl">bolt</span>
+                    </div>
+                    <h1 class="font-bold tracking-tight text-xl hidden md:block uppercase text-gray-800 dark:text-white">
+                        Fahasa<span class="text-primary">Tech</span>
+                    </h1>
+                </a>
+                <div class="flex items-center gap-2 md:gap-3 ml-auto">
+                    <button id="theme-toggle" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors text-gray-600 dark:text-gray-300">
+                        <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                        <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                    </button>
+                    <a th:href="@{/}" class="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-colors text-gray-600 dark:text-gray-300">
+                        <span class="material-symbols-outlined">home</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-24 pb-12 px-4 md:px-6 flex items-center justify-center">
+        <div class="w-full max-w-[1200px] mx-auto">
+            <div class="material-card overflow-hidden flex flex-col lg:flex-row min-h-[700px] shadow-material-4">
+
+                <!-- Left Side: Image -->
+                <div class="lg:w-1/2 relative bg-bookshelf flex flex-col justify-between p-12 lg:p-16 text-white">
+                    <div class="absolute inset-0 bg-primary/90 mix-blend-multiply"></div>
+                    <div class="absolute inset-0 bg-black/30"></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/20 backdrop-blur-md size-14 rounded-full flex items-center justify-center mb-8 shadow-lg border border-white/20">
+                            <span class="material-symbols-outlined text-3xl">format_quote</span>
+                        </div>
+                        <h2 class="text-4xl lg:text-5xl font-black leading-tight tracking-tight uppercase mb-6">
+                            Sách là người bạn <br/> trung thành <span class="text-white border-b-4 border-white">nhất</span>.
+                        </h2>
+                        <p class="text-xl font-light opacity-90 italic leading-relaxed">
+                            "Một cuốn sách tốt trên kệ có thể là người bạn thông thái nhất mà bạn từng gặp."
+                        </p>
+                    </div>
+                    <div class="relative z-10 mt-12 flex items-center gap-4">
+                        <div class="h-0.5 w-12 bg-white"></div>
+                        <span class="text-xs font-bold tracking-[0.2em] uppercase">Fahasa Tech Wisdom</span>
+                    </div>
+                </div>
+
+                <!-- Right Side: Form -->
+                <div class="lg:w-1/2 p-8 md:p-16 flex flex-col justify-center bg-white dark:bg-surface-dark">
+                    <div class="max-w-md mx-auto w-full space-y-8">
+                        <div class="text-center lg:text-left">
+                            <h3 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Tạo tài khoản mới</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Gia nhập cộng đồng yêu tri thức công nghệ ngay hôm nay.</p>
+                        </div>
+
+                        <form th:action="@{/register}" th:object="${registerDTO}" 
+                              method="post" class="space-y-5">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                            <!-- Họ và tên -->
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 ml-1">Họ và tên</label>
+                                <input th:field="*{name}"
+                                       th:classappend="${#fields.hasErrors('name')} ? 'input-error' : ''"
+                                       class="input-material"
+                                       placeholder="Nguyễn Văn A"
+                                       type="text"/>
+                                <p th:if="${#fields.hasErrors('name')}"
+                                   th:errors="*{name}"
+                                   class="text-red-500 text-xs mt-1"></p>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="space-y-1.5">
+                                <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 ml-1">Email</label>
+                                <input th:field="*{email}"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'input-error' : ''"
+                                       class="input-material"
+                                       placeholder="example@email.com"
+                                       type="email"/>
+                                <p th:if="${#fields.hasErrors('email')}"
+                                   th:errors="*{email}"
+                                   class="text-red-500 text-xs mt-1"></p>
+                            </div>
+
+                            <!-- Password + Confirm -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-1.5">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 ml-1">Mật khẩu</label>
+                                    <input th:field="*{password}"
+                                           th:classappend="${#fields.hasErrors('password')} ? 'input-error' : ''"
+                                           class="input-material"
+                                           placeholder="••••••••"
+                                           type="password"/>
+                                    <p th:if="${#fields.hasErrors('password')}"
+                                       th:errors="*{password}"
+                                       class="text-red-500 text-xs mt-1"></p>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 ml-1">Xác nhận</label>
+                                    <input th:field="*{confirmPassword}"
+                                           th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input-error' : ''"
+                                           class="input-material"
+                                           placeholder="••••••••"
+                                           type="password"/>
+                                    <p th:if="${#fields.hasErrors('confirmPassword')}"
+                                       th:errors="*{confirmPassword}"
+                                       class="text-red-500 text-xs mt-1"></p>
+                                </div>
+                            </div>
+
+                            <!-- Terms -->
+                            <div class="flex items-start gap-3 pt-2">
+                                <div class="flex items-center h-5">
+                                    <input class="size-4 rounded border-gray-300 text-primary focus:ring-primary" 
+                                           id="terms" type="checkbox" required/>
+                                </div>
+                                <label class="text-xs text-gray-600 dark:text-gray-400 leading-tight" for="terms">
+                                    Tôi đồng ý với 
+                                    <a class="text-primary font-bold hover:underline" href="#">Điều khoản</a> &amp; 
+                                    <a class="text-primary font-bold hover:underline" href="#">Chính sách bảo mật</a>.
+                                </label>
+                            </div>
+
+                            <button class="material-btn w-full bg-primary text-white py-3.5 rounded shadow-material-2 hover:bg-red-700 mt-4 flex items-center justify-center gap-2"
+                                    type="submit">
+                                <span class="material-symbols-outlined text-sm">person_add</span>
+                                Đăng ký
+                            </button>
+                        </form>
+
+                        <p class="text-center text-sm text-gray-600 dark:text-gray-400">
+                            Đã có tài khoản?
+                            <a th:href="@{/login}" class="text-primary font-bold hover:underline ml-1">Đăng nhập ngay</a>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-gray-700 py-12 px-4 md:px-10 text-gray-600 dark:text-gray-400 mt-auto">
+        <div class="max-w-[1400px] mx-auto mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-medium uppercase tracking-wide">
+            <p>© 2024 FAHASA TECH. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+        } else {
+            htmlElement.classList.remove('dark');
+        }
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.theme = htmlElement.classList.contains('dark') ? 'dark' : 'light';
+        });
+    </script>
+</body>
+</html>
